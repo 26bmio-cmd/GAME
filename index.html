@@ -1,0 +1,2599 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>КОМАНДИР МІНОМЕТА // 82-мм 2Б14</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0e130f;
+            --panel-bg: #141b15;
+            --border-olive: #2b3b2d;
+            --accent-amber: #f59e0b;
+            --accent-green: #22c55e;
+            --accent-red: #ef4444;
+            --text-main: #d8e2d9;
+            --text-muted: #7e9181;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .font-stencil {
+            font-family: 'Oswald', sans-serif;
+            letter-spacing: 0.06em;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d120e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2e4031;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #425c46;
+        }
+
+        .tactical-panel {
+            background: linear-gradient(180deg, rgba(22, 30, 23, 0.98) 0%, rgba(15, 21, 16, 0.99) 100%);
+            border: 1px solid var(--border-olive);
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.65);
+        }
+
+        .btn-tactical {
+            background: #1d281f;
+            border: 1px solid #384d3b;
+            color: #d8e2d9;
+            transition: all 0.12s ease;
+            cursor: pointer;
+        }
+        .btn-tactical:hover:not(:disabled) {
+            background: #28382b;
+            border-color: #5b7c60;
+            box-shadow: 0 0 8px rgba(34, 197, 94, 0.2);
+        }
+        .btn-tactical:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+        .btn-tactical:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-active-amber {
+            background: rgba(245, 158, 11, 0.22) !important;
+            border-color: #f59e0b !important;
+            color: #fbbf24 !important;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
+        }
+
+        .btn-fire {
+            background: linear-gradient(180deg, #991b1b 0%, #7f1d1d 100%);
+            border: 1px solid #ef4444;
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.35);
+            cursor: pointer;
+        }
+        .btn-fire:hover:not(:disabled) {
+            background: linear-gradient(180deg, #b91c1c 0%, #991b1b 100%);
+            box-shadow: 0 0 22px rgba(239, 68, 68, 0.6);
+        }
+        .btn-fire:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-load {
+            background: linear-gradient(180deg, #b45309 0%, #92400e 100%);
+            border: 1px solid #f59e0b;
+            color: #fff;
+            cursor: pointer;
+        }
+        .btn-load:hover:not(:disabled) {
+            background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+            box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
+        }
+        .btn-load:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        input[type="number"] {
+            background: #0b100c;
+            border: 1px solid #354938;
+            color: #fbbf24;
+            font-family: 'JetBrains Mono', monospace;
+            text-align: center;
+        }
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #f59e0b;
+        }
+
+        @keyframes pulse-red {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+        .animate-pulse-fast {
+            animation: pulse-red 1s infinite;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden">
+
+    <!-- TOP TACTICAL STATUS BAR -->
+    <header class="h-12 tactical-panel border-b border-[#2b3b2d] px-3 flex items-center justify-between shrink-0 z-20">
+        <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <h1 class="font-stencil text-base sm:text-xl font-bold text-amber-400 tracking-wider">
+                    2Б14 «ПІДНОС» // КРОПИВА-М
+                </h1>
+            </div>
+            <span class="hidden xl:inline-block text-xs px-2 py-0.5 rounded bg-[#1d281f] border border-[#354938] text-emerald-400">
+                ПОЗИЦІЯ: ВИСОТА +120м
+            </span>
+        </div>
+
+        <!-- METEO & SECTOR INTEL -->
+        <div class="flex items-center gap-2 sm:gap-4 text-xs">
+            <!-- WIND INDICATOR -->
+            <div class="flex items-center gap-1.5 bg-[#101611] px-2 py-1 rounded border border-[#2c3d2e]" title="Напрямок і швидкість вітру (зносить міну під час польоту)">
+                <span class="text-[#7e9181] hidden sm:inline">ВІТЕР:</span>
+                <svg id="wind-arrow" class="w-4 h-4 text-cyan-400 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M12 19V5M5 12l7-7 7 7"/>
+                </svg>
+                <span id="wind-text" class="font-bold text-cyan-300">→ Пд-Зх 5 м/с</span>
+            </div>
+
+            <!-- COUNTER-BATTERY RADAR THREAT -->
+            <div class="flex items-center gap-1.5 bg-[#101611] px-2 py-1 rounded border border-[#2c3d2e]" title="Рівень виявлення вашої позиції ворожою РЛС">
+                <span class="text-[#7e9181] hidden md:inline">РЛС:</span>
+                <div class="w-12 sm:w-16 h-2 bg-[#1e2720] rounded overflow-hidden">
+                    <div id="cb-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <span id="cb-text" class="font-bold text-emerald-400">0%</span>
+            </div>
+
+            <!-- WAVE & KILLS -->
+            <div class="flex items-center gap-2 bg-[#101611] px-2.5 py-1 rounded border border-[#2c3d2e]">
+                <span>ХВ: <strong id="wave-display" class="text-amber-400">1</strong></span>
+                <span class="text-[#354938]">|</span>
+                <span>ЗНИЩЕНО: <strong id="score-display" class="text-emerald-400">0</strong></span>
+                <span class="text-[#354938]">|</span>
+                <span title="Бойові монети за знищену техніку">🪙 <strong id="coins-display" class="text-yellow-400">150</strong></span>
+            </div>
+
+            <!-- HELP / BRIEFING & TUTORIAL BUTTONS -->
+            <button type="button" id="btn-tutorial" class="btn-tactical px-2.5 py-1 rounded text-xs font-bold text-cyan-300 border-cyan-500/50">
+                ТУТОРІАЛ
+            </button>
+            <button type="button" id="btn-help" class="btn-tactical px-2.5 py-1 rounded text-xs font-bold text-amber-400 border-amber-600/50">
+                БРИФІНГ
+            </button>
+        </div>
+    </header>
+
+    <!-- INTERACTIVE TUTORIAL OVERLAY BANNER -->
+    <div id="tutorial-overlay" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 lg:left-6 lg:translate-x-0 z-40 w-[94%] max-w-lg tactical-panel border-2 border-cyan-400 rounded-lg p-3.5 shadow-[0_0_25px_rgba(34,211,238,0.35)]">
+        <div class="flex items-center justify-between border-b border-[#2b3b2d] pb-2 mb-2">
+            <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-cyan-950 border border-cyan-500 text-cyan-300 text-[10px] font-bold">НАВЧАННЯ</span>
+                <span id="tut-step-counter" class="text-xs font-bold text-amber-400">КРОК 1 / 6</span>
+            </div>
+            <button type="button" id="btn-tut-close" class="text-xs text-[#7e9181] hover:text-white px-2 py-0.5 rounded bg-[#1a241b]">
+                ✕ ЗАКРИТИ
+            </button>
+        </div>
+        <h3 id="tut-title" class="font-stencil text-base sm:text-lg font-bold text-white mb-1">1. ВИМІРЮВАННЯ ПО МАПІ</h3>
+        <p id="tut-desc" class="text-xs text-[#d1ded3] leading-relaxed mb-3">
+            Затисніть ліву кнопку миші (ЛКМ) на тактичній мапі та потягніть до точки попереду ворожої колони, щоб визначити Азимут і Дальність.
+        </p>
+        <div class="flex items-center justify-between gap-2">
+            <button type="button" id="btn-tut-prev" class="btn-tactical px-3 py-1.5 rounded text-xs font-bold">
+                ← НАЗАД
+            </button>
+            <div id="tut-dots" class="flex items-center gap-1.5"></div>
+            <button type="button" id="btn-tut-next" class="btn-load px-4 py-1.5 rounded text-xs font-bold">
+                ДАЛІ →
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN WORKSPACE: MAP + COMMANDER CONSOLE -->
+    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+
+        <!-- LEFT / MAIN: TACTICAL TOPOGRAPHIC MAP -->
+        <div class="relative flex-1 h-[54%] lg:h-full bg-[#0d120e] overflow-hidden" id="map-container">
+            <canvas id="tactical-map"></canvas>
+
+            <!-- MAP OVERLAY: RULER / PROTRACTOR READOUT -->
+            <div class="absolute top-3 left-3 pointer-events-none flex flex-col gap-1.5 z-10">
+                <div class="bg-[#111712]/90 border border-[#344937] rounded px-3 py-2 text-xs backdrop-blur-sm shadow-lg">
+                    <div class="text-[10px] text-[#7e9181] uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span>ЛІНІЙКА (ЛКМ: від міномета | ПКМ: між точками)</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-x-4 gap-y-0.5">
+                        <div>Азимут: <span id="ruler-az" class="text-amber-400 font-bold">07-50</span> <span id="ruler-deg" class="text-[#7e9181] text-[10px]">(45.0°)</span></div>
+                        <div>Дальність: <span id="ruler-dist" class="text-emerald-400 font-bold">0 м</span></div>
+                        <div>Висота цілі: <span id="ruler-elev" class="text-cyan-300 font-bold">+32 м</span></div>
+                        <div>Перепад ΔH: <span id="ruler-dh" class="text-rose-400 font-bold">-88 м</span></div>
+                    </div>
+                </div>
+
+                <!-- ACTIVE SHELLS IN FLIGHT TRACKER -->
+                <div id="flight-tracker" class="flex flex-col gap-1"></div>
+            </div>
+
+            <!-- MAP OVERLAY: BOTTOM-LEFT LEGEND & CAMERA CONTROLS -->
+            <div class="absolute bottom-3 left-3 flex flex-wrap items-center gap-1.5 z-10">
+                <div class="bg-[#111712]/90 border border-[#344937] rounded px-2.5 py-1.5 text-[11px] flex flex-wrap items-center gap-2.5">
+                    <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 bg-amber-500"></span> Z Урал</span>
+                    <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 bg-emerald-300 border border-red-500"></span> Z 300-ті</span>
+                    <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 bg-orange-500 rounded-sm"></span> Z БТР</span>
+                    <span class="flex items-center gap-1"><span class="inline-block w-3 h-2 bg-red-600 border border-red-300"></span> Z Т-72</span>
+                    <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full border-2 border-purple-400"></span> Z РЛС</span>
+                </div>
+                <button type="button" id="btn-center-map" class="btn-tactical px-2.5 py-1.5 rounded text-[11px] font-bold text-emerald-400">
+                    ЦЕНТР [C]
+                </button>
+                <button type="button" id="btn-reset-ruler" class="btn-tactical px-2.5 py-1.5 rounded text-[11px]">
+                    Скинути мірку [R]
+                </button>
+            </div>
+
+            <!-- MINI RADIO LOG OVERLAY -->
+            <div id="combat-log" class="hidden sm:flex absolute bottom-3 right-3 w-72 xl:w-80 max-h-24 overflow-y-auto bg-[#0f1410]/90 border border-[#2f4031] rounded p-2 text-[11px] pointer-events-none flex-col gap-1 z-10">
+                <div class="text-emerald-400">[ШТАБ]: Очікуємо наказу на відкриття вогню.</div>
+            </div>
+        </div>
+
+        <!-- RIGHT / BOTTOM: MORTAR COMMANDER STATION & FIRING TABLE -->
+        <aside class="w-full lg:w-[460px] xl:w-[490px] h-[46%] lg:h-full tactical-panel border-t lg:border-t-0 lg:border-l border-[#2b3b2d] flex flex-col overflow-hidden z-20">
+            
+            <!-- 4 TABS: FIRE CONTROL / ARSENAL & BRIGADES / FIRING TABLE / INTEL LOG -->
+            <div class="grid grid-cols-4 border-b border-[#2b3b2d] shrink-0">
+                <button type="button" id="tab-controls" class="py-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-[#1d281f] text-amber-400 border-b-2 border-amber-400">
+                    🎯 ВОГОНЬ
+                </button>
+                <button type="button" id="tab-shop" class="py-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-[#121813] text-[#7e9181] hover:text-white">
+                    🛒 БРИГАДИ / АП
+                </button>
+                <button type="button" id="tab-table" class="py-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-[#121813] text-[#7e9181] hover:text-white">
+                    📖 ТАБЛИЦЯ
+                </button>
+                <button type="button" id="tab-intel" class="py-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-[#121813] text-[#7e9181] hover:text-white">
+                    📡 ЦІЛІ
+                </button>
+            </div>
+
+            <!-- TAB 1: FIRE CONTROL & INTERACTIVE SHELL BUILDER -->
+            <div id="panel-controls" class="flex-1 overflow-y-auto p-3 flex flex-col gap-2.5">
+                
+                <!-- STEP 1: AMMUNITION SELECTION -->
+                <div class="bg-[#101611] border border-[#28362a] rounded p-2.5">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-[11px] font-bold text-[#9bb09e] uppercase">1. Боєприпас (Тип міни)</span>
+                        <span id="loaded-status" class="text-[10px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 font-bold">СТВОЛ ПОРОЖНІЙ</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                        <button type="button" data-ammo="HE" class="ammo-btn btn-tactical btn-active-amber p-1.5 rounded flex flex-col items-center text-center">
+                            <span class="text-xs font-bold">ОФ-832ДУ</span>
+                            <span class="text-[10px] opacity-80">Осколкова</span>
+                            <span id="ammo-count-HE" class="text-xs font-bold text-emerald-400 mt-0.5">24 шт</span>
+                        </button>
+                        <button type="button" data-ammo="HEAT" class="ammo-btn btn-tactical p-1.5 rounded flex flex-col items-center text-center">
+                            <span class="text-xs font-bold">БК-82М</span>
+                            <span class="text-[10px] opacity-80">Кумулятивна</span>
+                            <span id="ammo-count-HEAT" class="text-xs font-bold text-amber-400 mt-0.5">10 шт</span>
+                        </button>
+                        <button type="button" data-ammo="SMOKE" class="ammo-btn btn-tactical p-1.5 rounded flex flex-col items-center text-center">
+                            <span class="text-xs font-bold">Д-832ДУ</span>
+                            <span class="text-[10px] opacity-80">Димова</span>
+                            <span id="ammo-count-SMOKE" class="text-xs font-bold text-cyan-400 mt-0.5">8 шт</span>
+                        </button>
+                        <button type="button" data-ammo="ORESHNIK" class="ammo-btn btn-tactical p-1.5 rounded flex flex-col items-center text-center border-rose-500/60">
+                            <span class="text-xs font-bold text-rose-400">ОРЄШНІК</span>
+                            <span class="text-[10px] opacity-80 text-rose-200">Гіперзвук</span>
+                            <span id="ammo-count-ORESHNIK" class="text-xs font-bold text-rose-400 mt-0.5">∞ шт</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 2: PROPELLANT CHARGES (ПОРОХОВІ КІЛЬЦЯ) -->
+                <div class="bg-[#101611] border border-[#28362a] rounded p-2.5">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-[11px] font-bold text-[#9bb09e] uppercase">2. Метальний заряд (Кільця)</span>
+                        <span id="charge-range-hint" class="text-[11px] text-amber-400 font-bold">Заряд 2 (450–1600 м)</span>
+                    </div>
+                    
+                    <div class="flex items-center gap-2">
+                        <div class="grid grid-cols-5 gap-1 flex-1">
+                            <button type="button" data-charge="0" class="charge-btn btn-tactical py-1.5 rounded text-xs font-bold">0</button>
+                            <button type="button" data-charge="1" class="charge-btn btn-tactical py-1.5 rounded text-xs font-bold">1</button>
+                            <button type="button" data-charge="2" class="charge-btn btn-tactical btn-active-amber py-1.5 rounded text-xs font-bold">2</button>
+                            <button type="button" data-charge="3" class="charge-btn btn-tactical py-1.5 rounded text-xs font-bold">3</button>
+                            <button type="button" data-charge="4" class="charge-btn btn-tactical py-1.5 rounded text-xs font-bold">4</button>
+                        </div>
+
+                        <!-- Interactive SVG Mortar Shell Tail with Clickable Rings -->
+                        <div class="w-28 h-10 bg-[#0b0f0c] border border-[#263328] rounded flex items-center justify-center px-1.5 cursor-pointer" id="svg-shell-box" title="Клікніть по кільцях на хвостовику, щоб змінити заряд">
+                            <svg id="shell-preview-svg" viewBox="0 0 110 36" class="w-full h-full">
+                                <!-- Stabilizer Fins -->
+                                <polygon points="6,7 22,13 22,23 6,29" fill="#4b5563"/>
+                                <!-- Tail Tube -->
+                                <rect x="20" y="14" width="44" height="8" fill="#6b7280"/>
+                                <!-- Warhead Body -->
+                                <path d="M64,9 Q94,9 105,18 Q94,27 64,27 Z" fill="#4d7c0f" id="svg-warhead"/>
+                                <!-- Propellant Rings -->
+                                <rect id="ring-1" x="26" y="10" width="6" height="16" rx="1" fill="#f59e0b"/>
+                                <rect id="ring-2" x="34" y="10" width="6" height="16" rx="1" fill="#f59e0b"/>
+                                <rect id="ring-3" x="42" y="10" width="6" height="16" rx="1" fill="#f59e0b" opacity="0.15"/>
+                                <rect id="ring-4" x="50" y="10" width="6" height="16" rx="1" fill="#f59e0b" opacity="0.15"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 3: AIMING MECHANISMS (КУТОМІР ТА ПРИЦІЛ) -->
+                <div class="bg-[#101611] border border-[#28362a] rounded p-2.5 flex flex-col gap-2">
+                    <div class="text-[11px] font-bold text-[#9bb09e] uppercase flex justify-between">
+                        <span>3. Наведення (Тисячні 60-00)</span>
+                        <span class="text-[10px] text-[#7e9181]">1-00 = 100 тис. (6°)</span>
+                    </div>
+
+                    <!-- AZIMUTH CONTROL -->
+                    <div class="bg-[#151d16] p-2 rounded border border-[#253327]">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs text-[#a3b8a6]">АЗИМУТ:</span>
+                            <div class="flex items-center gap-2">
+                                <span id="az-display" class="text-sm font-extrabold text-amber-400">07-50</span>
+                                <span id="az-deg-display" class="text-[11px] text-[#7e9181]">(45.0°)</span>
+                                <input type="number" id="az-input" min="0" max="5999" value="750" class="w-16 py-0.5 rounded text-xs font-bold" title="Введіть точний азимут у тисячних (0..5999)">
+                            </div>
+                        </div>
+                        <input type="range" id="az-slider" min="0" max="5999" value="750" class="w-full accent-amber-500 h-1.5 bg-[#0c110d] rounded cursor-pointer mb-1.5">
+                        <div class="grid grid-cols-6 gap-1">
+                            <button type="button" data-az-delta="-100" class="az-step-btn btn-tactical py-1 rounded text-[11px] font-bold">-1-00</button>
+                            <button type="button" data-az-delta="-10" class="az-step-btn btn-tactical py-1 rounded text-[11px]">-0-10</button>
+                            <button type="button" data-az-delta="-1" class="az-step-btn btn-tactical py-1 rounded text-[11px]">-0-01</button>
+                            <button type="button" data-az-delta="1" class="az-step-btn btn-tactical py-1 rounded text-[11px]">+0-01</button>
+                            <button type="button" data-az-delta="10" class="az-step-btn btn-tactical py-1 rounded text-[11px]">+0-10</button>
+                            <button type="button" data-az-delta="100" class="az-step-btn btn-tactical py-1 rounded text-[11px] font-bold">+1-00</button>
+                        </div>
+                    </div>
+
+                    <!-- ELEVATION (SIGHT) CONTROL -->
+                    <div class="bg-[#151d16] p-2 rounded border border-[#253327]">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs text-[#a3b8a6]">ПРИЦІЛ (Кут):</span>
+                            <div class="flex items-center gap-2">
+                                <span id="elev-display" class="text-sm font-extrabold text-emerald-400">1050</span>
+                                <span id="elev-deg-display" class="text-[11px] text-[#7e9181]">(63.0°)</span>
+                                <input type="number" id="elev-input" min="750" max="1400" value="1050" class="w-16 py-0.5 rounded text-xs font-bold text-emerald-400" title="Введіть точний приціл у тисячних (750..1400)">
+                            </div>
+                        </div>
+                        <input type="range" id="elev-slider" min="750" max="1400" value="1050" class="w-full accent-emerald-500 h-1.5 bg-[#0c110d] rounded cursor-pointer mb-1.5">
+                        <div class="grid grid-cols-6 gap-1">
+                            <button type="button" data-elev-delta="-50" class="elev-step-btn btn-tactical py-1 rounded text-[11px] font-bold">-50</button>
+                            <button type="button" data-elev-delta="-10" class="elev-step-btn btn-tactical py-1 rounded text-[11px]">-10</button>
+                            <button type="button" data-elev-delta="-1" class="elev-step-btn btn-tactical py-1 rounded text-[11px]">-1</button>
+                            <button type="button" data-elev-delta="1" class="elev-step-btn btn-tactical py-1 rounded text-[11px]">+1</button>
+                            <button type="button" data-elev-delta="10" class="elev-step-btn btn-tactical py-1 rounded text-[11px]">+10</button>
+                            <button type="button" data-elev-delta="50" class="elev-step-btn btn-tactical py-1 rounded text-[11px] font-bold">+50</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 4: LOAD & FIRE SEQUENCE -->
+                <div class="mt-auto pt-1 grid grid-cols-2 gap-2">
+                    <button type="button" id="btn-load" class="btn-load py-2.5 px-2 rounded font-stencil text-sm sm:text-base font-bold tracking-wider flex flex-col items-center justify-center">
+                        <span>1. ЗАРЯДИТИ МІНУ</span>
+                        <span class="text-[10px] font-mono font-normal opacity-90">Опустити в ствол [Space]</span>
+                    </button>
+                    <button type="button" id="btn-fire" disabled class="btn-fire py-2.5 px-2 rounded font-stencil text-sm sm:text-base font-bold tracking-wider flex flex-col items-center justify-center">
+                        <span>2. ПОСТРІЛ!</span>
+                        <span class="text-[10px] font-mono font-normal opacity-90">Виконати вогонь [Enter]</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 2: ARSENAL UPGRADES & AUTONOMOUS BRIGADES -->
+            <div id="panel-shop" class="hidden flex-1 overflow-y-auto p-3 text-xs flex-col gap-3">
+                <div class="flex items-center justify-between bg-[#101611] border border-yellow-500/40 rounded p-2.5">
+                    <div>
+                        <div class="font-bold text-yellow-400">КАЗНА ПІДРОЗДІЛУ</div>
+                        <div class="text-[10px] text-[#9bb09e]">Нараховується за кожну знищену Z-ціль</div>
+                    </div>
+                    <div class="text-lg font-extrabold text-yellow-400">🪙 <span id="shop-coins-display">150</span></div>
+                </div>
+
+                <!-- BUY AMMUNITION PACKS -->
+                <div class="bg-[#101611] border border-[#2b3b2d] rounded p-2.5 space-y-2">
+                    <div class="font-bold text-cyan-400 uppercase flex justify-between items-center">
+                        <span>📦 ЗАКУПІВЛЯ БОЄКОМПЛЕКТУ (БК)</span>
+                    </div>
+                    <div id="ammo-shop-list" class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- AMMO & MORTAR MODIFICATIONS -->
+                <div class="bg-[#101611] border border-[#2b3b2d] rounded p-2.5 space-y-2">
+                    <div class="font-bold text-amber-400 uppercase flex justify-between items-center">
+                        <span>⚙️ МОДИФІКАЦІЯ БОЄЗАПАСІВ ТА СТВОЛА</span>
+                    </div>
+                    <div id="upgrades-list" class="space-y-1.5">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- AUTONOMOUS BRIGADES -->
+                <div class="bg-[#101611] border border-[#2b3b2d] rounded p-2.5 space-y-2">
+                    <div class="font-bold text-emerald-400 uppercase flex justify-between items-center">
+                        <span>🪖 АВТОНОМНІ БРИГАДИ (НАЙМ І ПРОКАЧКА)</span>
+                    </div>
+                    <div id="brigades-list" class="space-y-2">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: AUTHENTIC FIRING TABLE (ТАБЛИЦЯ СТРІЛЬБИ) -->
+            <div id="panel-table" class="hidden flex-1 overflow-y-auto p-3 text-xs flex-col gap-3">
+                <div class="bg-[#101611] border border-amber-500/40 rounded p-2.5">
+                    <h3 class="font-bold text-amber-400 mb-1">ПРАВИЛА РОЗРАХУНКУ ПОПРАВОК:</h3>
+                    <ul class="list-disc list-inside text-[11px] text-[#c3d1c5] space-y-1">
+                        <li><strong class="text-white">Перепад висот (ΔH):</strong> Міномет на висоті <span class="text-amber-300">+120м</span>. При стрільбі вниз у долину (<span class="text-rose-400">ΔH ≈ -90м</span>) міна летить далі табличної дальності приблизно на <span class="text-emerald-400">+0.6 × |ΔH|</span> (~50–60м). Збільшуйте приціл, щоб вкоротити дальність!</li>
+                        <li><strong class="text-white">Знос вітром:</strong> Знос (м) ≈ <span class="text-cyan-300">Швидкість вітру × ТП × 0.35</span> у напрямку стрілки вітру.</li>
+                        <li><strong class="text-white">Упередження:</strong> Швидкість техніки (~7–14 м/с) × <span class="text-amber-300">Час польоту (ТП)</span> = винос точки прицілювання перед колоною.</li>
+                    </ul>
+                </div>
+
+                <!-- TABLE SELECTOR BY CHARGE -->
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-[#9bb09e]">ТАБЛИЦЯ ДЛЯ ЗАРЯДУ:</span>
+                    <div class="flex gap-1" id="table-charge-tabs">
+                        <button type="button" class="tbl-chg-btn btn-tactical px-2.5 py-1 rounded font-bold" data-tbl-chg="0">З-0</button>
+                        <button type="button" class="tbl-chg-btn btn-tactical px-2.5 py-1 rounded font-bold" data-tbl-chg="1">З-1</button>
+                        <button type="button" class="tbl-chg-btn btn-tactical btn-active-amber px-2.5 py-1 rounded font-bold" data-tbl-chg="2">З-2</button>
+                        <button type="button" class="tbl-chg-btn btn-tactical px-2.5 py-1 rounded font-bold" data-tbl-chg="3">З-3</button>
+                        <button type="button" class="tbl-chg-btn btn-tactical px-2.5 py-1 rounded font-bold" data-tbl-chg="4">З-4</button>
+                    </div>
+                </div>
+
+                <div class="border border-[#2b3b2d] rounded overflow-hidden">
+                    <table class="w-full text-left border-collapse text-[11px]">
+                        <thead>
+                            <tr class="bg-[#1b261d] text-amber-400 border-b border-[#2b3b2d]">
+                                <th class="p-2">Приціл (тис.)</th>
+                                <th class="p-2">Кут (°)</th>
+                                <th class="p-2">Дальність (м)*</th>
+                                <th class="p-2">Час польоту (ТП)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="firing-table-body" class="divide-y divide-[#223024] bg-[#0f1410]">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-[10px] text-[#7e9181]">* Базова таблична дальність при ΔH = 0м. Натисніть на рядок, щоб швидко встановити приціл.</p>
+            </div>
+
+            <!-- TAB 3: INTEL & SPOTTER LOG -->
+            <div id="panel-intel" class="hidden flex-1 overflow-y-auto p-3 text-xs flex-col gap-3">
+                <div class="bg-[#101611] border border-[#2b3b2d] rounded p-2.5">
+                    <div class="font-bold text-amber-400 mb-1.5 uppercase">АКТИВНІ ЦІЛІ В СЕКТОРІ:</div>
+                    <div id="active-targets-list" class="space-y-1.5 text-[11px]">
+                        <div class="text-[#7e9181]">Очікування виходу ворожих колон...</div>
+                    </div>
+                </div>
+
+                <div class="flex-1 bg-[#0b100c] border border-[#2b3b2d] rounded p-2.5 flex flex-col min-h-[160px]">
+                    <div class="font-bold text-emerald-400 mb-1.5 uppercase">ЖУРНАЛ КОРЕКТУВАННЯ ТА РОЗРИВІВ:</div>
+                    <div id="full-spotter-log" class="flex-1 overflow-y-auto space-y-1 text-[11px] font-mono">
+                        <div class="text-[#7e9181]">--- Початок бойового чергування ---</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- BRIEFING / FIELD MANUAL MODAL -->
+    <div id="modal-briefing" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="tactical-panel max-w-2xl w-full rounded-lg border border-amber-500/50 p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-[#2b3b2d] pb-3 mb-4">
+                <div>
+                    <span class="text-xs text-amber-400 font-bold tracking-widest">БОЙОВЕ РОЗПОРЯДЖЕННЯ // СЕКТОР «ПІВНІЧ»</span>
+                    <h2 class="font-stencil text-2xl font-bold text-white mt-0.5">КОМАНДИР 82-мм МІНОМЕТА 2Б14</h2>
+                </div>
+                <span class="px-2.5 py-1 bg-red-950 border border-red-600 text-red-300 text-xs font-bold rounded">ХАРДКОР</span>
+            </div>
+
+            <div class="space-y-3 text-xs sm:text-sm text-[#d1ded3] leading-relaxed">
+                <p>
+                    Ви командуєте розрахунком 82-мм міномета на висоті (<strong class="text-amber-400">+120 м</strong>, квадрат B2). Знизу в долині (<strong class="text-cyan-300">+20..+50 м</strong>) по дорогах рухаються колони ворожої техніки.
+                </p>
+
+                <div class="bg-[#0e140f] border border-[#2b3b2d] rounded p-3 space-y-2">
+                    <div class="font-bold text-amber-400">ПОРЯДОК РОБОТИ КОМАНДИРА:</div>
+                    <ol class="list-decimal list-inside space-y-1.5 text-xs">
+                        <li><strong>Замір по мапі:</strong> Натисніть і потягніть <strong>ЛКМ</strong> по мапі, щоб виміряти відстань і азимут від міномета до точки упередження (або <strong>ПКМ</strong> — між воронкою розриву та ціллю). Коліщатко миші — зум.</li>
+                        <li><strong>Розрахунок установки:</strong> У вкладці <em>«ТАБЛИЦЯ СТРІЛЬБИ»</em> знайдіть потрібний <strong>Приціл</strong> і <strong>Заряд (0–4)</strong>. Врахуйте час польоту міни (8–26 с), знос вітром та перепад висот (ΔH).</li>
+                        <li><strong>Заряджання та вогонь:</strong> Оберіть міну (<strong>ОФ-832ДУ</strong> проти вантажівок/БТР, <strong>БК-82М</strong> проти танків Т-72, <strong>Д-832ДУ</strong> для диму), встановіть азимут/приціл, натисніть <em>«1. ЗАРЯДИТИ МІНУ»</em> та <em>«2. ПОСТРІЛ!»</em>.</li>
+                    </ol>
+                </div>
+
+                <div class="bg-red-950/30 border border-red-800/50 rounded p-2.5 text-xs text-red-200">
+                    <strong>УВАГА:</strong> Ворожа <strong>РЛС «Зоопарк»</strong> фіксує ваші постріли. Знищуйте її першочергово або ставте перед нею димову завісу (Д-832ДУ), інакше ворог накриє вашу позицію у відповідь!
+                </div>
+            </div>
+
+            <div class="mt-5 flex flex-wrap justify-end gap-3">
+                <button type="button" id="btn-start-tutorial" class="btn-tactical px-5 py-3 rounded font-stencil text-base sm:text-lg font-bold tracking-wider text-cyan-300 border-cyan-500/60">
+                    ПРОЙТИ ТУТОРІАЛ
+                </button>
+                <button type="button" id="btn-start-game" onclick="window.startMortarMission()" class="btn-load px-6 py-3 rounded font-stencil text-base sm:text-lg font-bold tracking-wider shadow-lg">
+                    ПРИСТУПИТИ ДО РОБОТИ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME OVER MODAL -->
+    <div id="modal-gameover" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="tactical-panel max-w-md w-full rounded-lg border border-red-500/60 p-6 text-center shadow-2xl">
+            <h2 id="go-title" class="font-stencil text-3xl font-bold text-red-500 mb-2">ПОЗИЦІЮ ВИКРИТО ТА ЗНИЩЕНО</h2>
+            <p id="go-reason" class="text-xs text-[#b5c4b7] mb-4">Ворожа контрбатарейна РЛС вирахувала координати міномета.</p>
+            
+            <div class="bg-[#0e140f] border border-[#2b3b2d] rounded p-3 mb-5 grid grid-cols-2 gap-2 text-xs">
+                <div class="text-left text-[#7e9181]">Відбито хвиль:</div>
+                <div id="go-waves" class="text-right font-bold text-amber-400">1</div>
+                <div class="text-left text-[#7e9181]">Знищено техніки:</div>
+                <div id="go-kills" class="text-right font-bold text-emerald-400">0</div>
+                <div class="text-left text-[#7e9181]">Витрачено мін:</div>
+                <div id="go-shots" class="text-right font-bold text-white">0</div>
+            </div>
+
+            <button type="button" onclick="location.reload()" class="btn-load w-full py-2.5 rounded font-stencil text-base font-bold tracking-wider">
+                НОВА РОТАЦІЯ (ПЕРЕЗАПУСК)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 82-MM MORTAR 2B14 "PODNOS" TACTICAL SIMULATOR ENGINE
+         * Safe AudioContext wrapper, 60-00 mil ballistics, interactive map pan/zoom
+         * ============================================================================
+         */
+
+        // --- SAFE AUDIO SYNTHESIZER (NEVER BLOCKS GAMEPLAY IF SANDBOXED) ---
+        class TacticalAudio {
+            constructor() {
+                this.ctx = null;
+            }
+            init() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    if (!this.ctx) {
+                        this.ctx = new AudioCtx();
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') {
+                        this.ctx.resume().catch(() => {});
+                    }
+                } catch (e) {
+                    // Ignore audio sandbox restrictions
+                }
+            }
+            playLoadClink() {
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(920, now);
+                    osc.frequency.exponentialRampToValueAtTime(260, now + 0.18);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.23);
+                } catch (e) {}
+            }
+            playMortarFire() {
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(165, now);
+                    osc.frequency.exponentialRampToValueAtTime(32, now + 0.36);
+                    gain.gain.setValueAtTime(0.6, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.42);
+
+                    const bufferSize = Math.floor(this.ctx.sampleRate * 0.28);
+                    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                    const noise = this.ctx.createBufferSource();
+                    noise.buffer = buffer;
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(780, now);
+                    const nGain = this.ctx.createGain();
+                    nGain.gain.setValueAtTime(0.35, now);
+                    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    noise.connect(filter);
+                    filter.connect(nGain);
+                    nGain.connect(this.ctx.destination);
+                    noise.start(now);
+                } catch (e) {}
+            }
+            playWhistle() {
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(1180, now);
+                    osc.frequency.exponentialRampToValueAtTime(410, now + 1.1);
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(0.08, now + 0.7);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 1.2);
+                } catch (e) {}
+            }
+            playExplosion(isSmoke = false) {
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const now = this.ctx.currentTime;
+                    const duration = isSmoke ? 0.6 : 0.9;
+                    const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+                    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+                    const noise = this.ctx.createBufferSource();
+                    noise.buffer = buffer;
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(isSmoke ? 520 : 360, now);
+                    filter.frequency.exponentialRampToValueAtTime(55, now + duration);
+
+                    const gain = this.ctx.createGain();
+                    gain.gain.setValueAtTime(isSmoke ? 0.22 : 0.55, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                    noise.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    noise.start(now);
+                } catch (e) {}
+            }
+            playRadioBeep() {
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(1350, now);
+                    gain.gain.setValueAtTime(0.04, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                } catch (e) {}
+            }
+        }
+        const audio = new TacticalAudio();
+
+        // --- BALLISTICS CONSTANTS (60-00 MILS ARTILLERY SYSTEM) ---
+        const MILS_PER_CIRCLE = 6000;
+        const MIL_TO_RAD = (2 * Math.PI) / MILS_PER_CIRCLE;
+        const RAD_TO_MIL = MILS_PER_CIRCLE / (2 * Math.PI);
+
+        const CHARGE_VELOCITIES = [
+            { charge: 0, v0: 76,  name: "Основний (0)",      minR: 150, maxR: 580 },
+            { charge: 1, v0: 102, name: "Заряд 1",           minR: 300, maxR: 1050 },
+            { charge: 2, v0: 126, name: "Заряд 2",           minR: 450, maxR: 1600 },
+            { charge: 3, v0: 148, name: "Заряд 3",           minR: 650, maxR: 2200 },
+            { charge: 4, v0: 168, name: "Далекобійний (4)",  minR: 850, maxR: 2850 }
+        ];
+
+        const GRAVITY = 9.81;
+
+        function computeBallistics(chargeIdx, elevMils) {
+            const v0 = CHARGE_VELOCITIES[chargeIdx].v0;
+            const theta = elevMils * MIL_TO_RAD;
+            const range = ((v0 * v0 * Math.sin(2 * theta)) / GRAVITY) * 0.94;
+            const tof = ((2 * v0 * Math.sin(theta)) / GRAVITY) * 0.96;
+            return { range, tof };
+        }
+
+        // --- MAP & TERRAIN CONFIGURATION ---
+        // 2400m x 1800m tactical sector divided into 8x6 squares (300m each: A..H, 1..6)
+        const WORLD_W = 2400;
+        const WORLD_H = 1800;
+        const GRID_STEP = 300;
+        const COLS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+
+        const MORTAR_POS = { x: 420, y: 390, z: 120 }; // Square B2 (+120m elevation)
+
+        function getGridSquareName(x, y) {
+            const colIdx = Math.max(0, Math.min(7, Math.floor(x / GRID_STEP)));
+            const rowNum = Math.max(1, Math.min(6, 6 - Math.floor(y / GRID_STEP)));
+            return `${COLS[colIdx]}${rowNum}`;
+        }
+
+        function getTerrainElevation(x, y) {
+            const dHill = Math.hypot(x - MORTAR_POS.x, y - MORTAR_POS.y);
+            const mainHill = Math.max(0, 95 * Math.exp(-(dHill * dHill) / (2 * 250 * 250)));
+
+            const dRidge = Math.hypot(x - 620, y - 1420);
+            const nwRidge = Math.max(0, 46 * Math.exp(-(dRidge * dRidge) / (2 * 260 * 260)));
+
+            const riverDist = Math.abs((x - 1420) - (y - 900) * 0.35);
+            const valleyDip = -14 * Math.exp(-(riverDist * riverDist) / (2 * 140 * 140));
+
+            return Math.round(32 + mainHill + nwRidge + valleyDip);
+        }
+
+        const ROUTES = [
+            // Route A: Main Highway from North-East through bridge chokepoint to South
+            [
+                { x: 2180, y: 1760 },
+                { x: 1880, y: 1420 },
+                { x: 1520, y: 1080 }, // Bridge
+                { x: 1320, y: 740 },
+                { x: 1120, y: 420 },
+                { x: 920,  y: 120 }
+            ],
+            // Route B: Central valley dirt road
+            [
+                { x: 1280, y: 1760 },
+                { x: 1160, y: 1360 },
+                { x: 990,  y: 980 },
+                { x: 890,  y: 620 },
+                { x: 780,  y: 200 }
+            ],
+            // Route C: Eastern flank
+            [
+                { x: 2350, y: 1220 },
+                { x: 2060, y: 950 },
+                { x: 1790, y: 660 },
+                { x: 1560, y: 360 },
+                { x: 1360, y: 120 }
+            ]
+        ];
+
+        // --- GAME STATE ---
+        const state = {
+            gameState: 'BRIEFING', // 'BRIEFING' | 'PLAYING' | 'GAMEOVER'
+            wave: 1,
+            kills: 0,
+            shotsFired: 0,
+            coins: 150,
+            breaches: 0,
+            maxBreaches: 3,
+            counterBatteryThreat: 0,
+
+            windDirMils: 2250,
+            windSpeed: 5,
+
+            selectedAmmo: 'HE',
+            selectedCharge: 2,
+            azimuthMils: 750,
+            elevationMils: 1050,
+            loadedShell: null,
+            isLoading: false,
+            recoilAnim: 0,
+            muzzleFlash: 0,
+
+            ammo: {
+                HE: 16,
+                HEAT: 6,
+                SMOKE: 5,
+                ORESHNIK: Infinity
+            },
+
+            ammoPacks: [
+                { key: 'HE', name: 'Пак ОФ-832ДУ', amount: 12, cost: 45, desc: '+12 осколкових мін' },
+                { key: 'HEAT', name: 'Пак БК-82М', amount: 6, cost: 65, desc: '+6 кумулятивних мін' },
+                { key: 'SMOKE', name: 'Пак Д-832ДУ', amount: 5, cost: 40, desc: '+5 димових мін' }
+            ],
+
+            upgrades: {
+                warheadDmg: { level: 1, max: 6, baseCost: 85, name: 'Підсилена бойова частина', desc: '+25% шкоди всім боєприпасам' },
+                blastRadius: { level: 1, max: 6, baseCost: 95, name: 'Осколкова сорочка / Касети', desc: '+20% радіусу ураження' },
+                fastLoader: { level: 1, max: 5, baseCost: 75, name: 'Досилач мін', desc: '-20% часу заряджання ствола' },
+                oreshnikMirv: { level: 1, max: 5, baseCost: 160, name: 'Блоки «Орєшнік-М»', desc: '+2 бойові блоки та підсилення касет' }
+            },
+
+            brigades: [
+                {
+                    id: 'mortar_squad',
+                    name: '82-мм Мінометний взвод',
+                    desc: 'Старі іржаві міни, великий розкид без прокачки',
+                    baseCost: 110,
+                    count: 0,
+                    level: 1,
+                    maxLevel: 5,
+                    baseCooldown: 9.5,
+                    timer: 3.0,
+                    baseDmg: 28,
+                    baseRadius: 36,
+                    baseSpread: 115,
+                    color: '#38bdf8',
+                    x: 320,
+                    y: 680
+                },
+                {
+                    id: 'fpv_unit',
+                    name: 'Рота ударних БПЛА (FPV)',
+                    desc: 'Дешеві батареї, РЕБ часто збиває з курсу',
+                    baseCost: 170,
+                    count: 0,
+                    level: 1,
+                    maxLevel: 5,
+                    baseCooldown: 6.5,
+                    timer: 2.0,
+                    baseDmg: 45,
+                    baseRadius: 22,
+                    baseSpread: 85,
+                    color: '#4ade80',
+                    x: 520,
+                    y: 220
+                },
+                {
+                    id: 'himars_crew',
+                    name: 'Дивізіон РСЗВ «Вільха»',
+                    desc: 'Некеровані реактивні снаряди по квадратах',
+                    baseCost: 310,
+                    count: 0,
+                    level: 1,
+                    maxLevel: 5,
+                    baseCooldown: 14.5,
+                    timer: 5.0,
+                    baseDmg: 80,
+                    baseRadius: 65,
+                    baseSpread: 135,
+                    color: '#f43f5e',
+                    x: 240,
+                    y: 1120
+                }
+            ],
+
+            shellsInFlight: [],
+            explosions: [],
+            craters: [],
+            smokeClouds: [],
+            enemies: [],
+            floatingTexts: [],
+
+            ruler: {
+                active: false,
+                startX: MORTAR_POS.x,
+                startY: MORTAR_POS.y,
+                endX: 1160,
+                endY: 980
+            },
+
+            // Camera pan & zoom
+            cam: {
+                zoom: 1.0,
+                panX: 0,
+                panY: 0,
+                isPanning: false,
+                lastClientX: 0,
+                lastClientY: 0
+            },
+
+            waveQueue: [],
+            spawnTimer: 0,
+            waveBreakTimer: 0,
+            spaceDown: false
+        };
+
+        const canvas = document.getElementById('tactical-map');
+        const ctx = canvas.getContext('2d');
+
+        // --- GLOBAL START MISSION HANDLER ---
+        window.startMortarMission = function() {
+            const modal = document.getElementById('modal-briefing');
+            if (modal) {
+                modal.style.display = 'none';
+                modal.classList.add('hidden');
+            }
+            audio.init();
+            if (state.gameState === 'BRIEFING') {
+                state.gameState = 'PLAYING';
+                startWave(1);
+            } else if (state.gameState === 'PAUSED') {
+                state.gameState = 'PLAYING';
+            }
+        };
+
+        // --- INITIALIZE FIRING TABLE UI ---
+        function renderFiringTable(chargeIdx) {
+            document.querySelectorAll('.tbl-chg-btn').forEach(btn => {
+                btn.classList.toggle('btn-active-amber', parseInt(btn.dataset.tblChg, 10) === chargeIdx);
+            });
+
+            const tbody = document.getElementById('firing-table-body');
+            tbody.innerHTML = '';
+
+            const angles = [750, 800, 850, 900, 950, 1000, 1050, 1100, 1150, 1200, 1250, 1300, 1350, 1400];
+            angles.forEach(elev => {
+                const { range, tof } = computeBallistics(chargeIdx, elev);
+                const deg = (elev * 0.06).toFixed(1);
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-[#1a241b] cursor-pointer transition-colors';
+                tr.title = 'Натисніть, щоб швидко перенести приціл і заряд на пульт';
+                tr.innerHTML = `
+                    <td class="p-2 font-bold text-emerald-400">${elev}</td>
+                    <td class="p-2 text-[#9bb09e]">${deg}°</td>
+                    <td class="p-2 font-bold text-amber-300">${Math.round(range)} м</td>
+                    <td class="p-2 text-cyan-300">${tof.toFixed(1)} с</td>
+                `;
+                tr.addEventListener('click', () => {
+                    setCharge(chargeIdx);
+                    setElevation(elev);
+                    addLog(`[НАВІДНИК]: Перенесено з таблиці — Приціл ${elev}, Заряд ${chargeIdx}.`, 'text-amber-300');
+                });
+                tbody.appendChild(tr);
+            });
+        }
+
+        // --- UI HELPERS ---
+        function formatMils(mils) {
+            const m = ((Math.round(mils) % 6000) + 6000) % 6000;
+            const hundreds = Math.floor(m / 100).toString().padStart(2, '0');
+            const ones = (m % 100).toString().padStart(2, '0');
+            return `${hundreds}-${ones}`;
+        }
+
+        function getWindCardinal(dirMils) {
+            const dirs = ['Пн', 'Пн-Сх', 'Сх', 'Пд-Сх', 'Пд', 'Пд-Зх', 'Зх', 'Пн-Зх'];
+            const idx = Math.round(((dirMils % 6000) / 6000) * 8) % 8;
+            return dirs[idx];
+        }
+
+        function updateWindUI() {
+            const deg = (state.windDirMils / 6000) * 360;
+            document.getElementById('wind-arrow').style.transform = `rotate(${deg}deg)`;
+            document.getElementById('wind-text').textContent = `→ ${getWindCardinal(state.windDirMils)} ${state.windSpeed} м/с`;
+        }
+
+        function randomizeWind() {
+            state.windDirMils = Math.floor(Math.random() * 12) * 500;
+            state.windSpeed = Math.floor(Math.random() * 8) + 2;
+            updateWindUI();
+        }
+
+        function addLog(text, colorClass = 'text-[#c3d1c5]') {
+            // Mini map log
+            const log = document.getElementById('combat-log');
+            if (log) {
+                const div = document.createElement('div');
+                div.className = colorClass;
+                div.textContent = text;
+                log.appendChild(div);
+                log.scrollTop = log.scrollHeight;
+                while (log.children.length > 20) log.removeChild(log.firstChild);
+            }
+
+            // Full spotter log in Tab 3
+            const fullLog = document.getElementById('full-spotter-log');
+            if (fullLog) {
+                const div2 = document.createElement('div');
+                div2.className = colorClass;
+                div2.textContent = text;
+                fullLog.appendChild(div2);
+                fullLog.scrollTop = fullLog.scrollHeight;
+                while (fullLog.children.length > 60) fullLog.removeChild(fullLog.firstChild);
+            }
+        }
+
+        function updateAmmoUI() {
+            document.getElementById('ammo-count-HE').textContent = `${state.ammo.HE} шт`;
+            document.getElementById('ammo-count-HEAT').textContent = `${state.ammo.HEAT} шт`;
+            document.getElementById('ammo-count-SMOKE').textContent = `${state.ammo.SMOKE} шт`;
+            document.getElementById('ammo-count-ORESHNIK').textContent = `∞ шт`;
+
+            document.querySelectorAll('.ammo-btn').forEach(btn => {
+                btn.classList.toggle('btn-active-amber', btn.dataset.ammo === state.selectedAmmo);
+            });
+
+            const warhead = document.getElementById('svg-warhead');
+            if (state.selectedAmmo === 'HE') warhead.setAttribute('fill', '#4d7c0f');
+            if (state.selectedAmmo === 'HEAT') warhead.setAttribute('fill', '#b45309');
+            if (state.selectedAmmo === 'SMOKE') warhead.setAttribute('fill', '#0284c7');
+            if (state.selectedAmmo === 'ORESHNIK') warhead.setAttribute('fill', '#e11d48');
+        }
+
+        function addCoins(amount) {
+            state.coins += amount;
+            const el = document.getElementById('coins-display');
+            if (el) el.textContent = state.coins;
+            const shopEl = document.getElementById('shop-coins-display');
+            if (shopEl) shopEl.textContent = state.coins;
+        }
+
+        function getUpgradeCost(upg) {
+            return Math.round(upg.baseCost * Math.pow(1.55, upg.level - 1));
+        }
+
+        function getBrigadeCost(b) {
+            return Math.round(b.baseCost * Math.pow(1.45, b.count));
+        }
+
+        function getBrigadeUpgradeCost(b) {
+            return Math.round(b.baseCost * 0.85 * Math.pow(1.6, b.level - 1));
+        }
+
+        function getBrigadeStats(b) {
+            const cooldown = Math.max(2.2, b.baseCooldown * Math.pow(0.88, b.level - 1));
+            const dmg = Math.round(b.baseDmg * (1 + (b.level - 1) * 0.45));
+            const spread = Math.max(14, Math.round(b.baseSpread * Math.pow(0.72, b.level - 1)));
+            const radius = Math.round(b.baseRadius * (1 + (b.level - 1) * 0.14));
+            const ammoLabel = b.level === 1 ? 'Брак-ОФ (слабкі)' : (b.level === 2 ? 'Стандарт ОФ' : (b.level === 3 ? 'Посилені ОФ+' : (b.level === 4 ? 'Кумулятивні БК' : 'Високоточні Еліт')));
+            return { cooldown, dmg, spread, radius, ammoLabel };
+        }
+
+        function renderShopUI() {
+            const shopEl = document.getElementById('shop-coins-display');
+            if (shopEl) shopEl.textContent = state.coins;
+
+            const ammoShopEl = document.getElementById('ammo-shop-list');
+            if (ammoShopEl) {
+                ammoShopEl.innerHTML = state.ammoPacks.map((p, idx) => {
+                    const canAfford = state.coins >= p.cost;
+                    return `<div class="bg-[#151d16] border border-[#28362a] rounded p-2 flex flex-col justify-between gap-1.5">
+                        <div>
+                            <div class="font-bold text-white">${p.name}</div>
+                            <div class="text-[10px] text-[#9bb09e]">${p.desc}</div>
+                        </div>
+                        <button type="button" data-pack-idx="${idx}" ${canAfford ? '' : 'disabled'} class="buy-pack-btn btn-tactical w-full py-1 rounded text-[11px] font-bold ${canAfford ? 'border-cyan-500 text-cyan-300' : ''}">
+                            КУПИТИ 🪙 ${p.cost}
+                        </button>
+                    </div>`;
+                }).join('');
+
+                ammoShopEl.querySelectorAll('.buy-pack-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const p = state.ammoPacks[parseInt(btn.dataset.packIdx, 10)];
+                        if (p && state.coins >= p.cost) {
+                            addCoins(-p.cost);
+                            state.ammo[p.key] += p.amount;
+                            updateAmmoUI();
+                            audio.playLoadClink();
+                            addLog(`[ПОСТАЧАННЯ]: Закуплено ${p.name} (+${p.amount} шт)!`, 'text-cyan-300');
+                            renderShopUI();
+                        }
+                    });
+                });
+            }
+
+            const upgList = document.getElementById('upgrades-list');
+            if (upgList) {
+                upgList.innerHTML = Object.entries(state.upgrades).map(([key, u]) => {
+                    const isMax = u.level >= u.max;
+                    const cost = getUpgradeCost(u);
+                    const canAfford = state.coins >= cost && !isMax;
+                    return `<div class="bg-[#151d16] border border-[#28362a] rounded p-2 flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-bold text-white">${u.name} <span class="text-amber-400">[Рів. ${u.level}/${u.max}]</span></div>
+                            <div class="text-[10px] text-[#9bb09e]">${u.desc}</div>
+                        </div>
+                        <button type="button" data-upg-key="${key}" ${canAfford ? '' : 'disabled'} class="buy-upg-btn btn-tactical px-2.5 py-1.5 rounded text-[11px] font-bold shrink-0 ${canAfford ? 'border-yellow-500 text-yellow-300' : ''}">
+                            ${isMax ? 'МАКС' : `🪙 ${cost}`}
+                        </button>
+                    </div>`;
+                }).join('');
+
+                upgList.querySelectorAll('.buy-upg-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const key = btn.dataset.upgKey;
+                        const u = state.upgrades[key];
+                        const cost = getUpgradeCost(u);
+                        if (u && u.level < u.max && state.coins >= cost) {
+                            addCoins(-cost);
+                            u.level++;
+                            audio.playLoadClink();
+                            addLog(`[АРСЕНАЛ]: Покращено «${u.name}» до рівня ${u.level}!`, 'text-yellow-300');
+                            renderShopUI();
+                        }
+                    });
+                });
+            }
+
+            const brList = document.getElementById('brigades-list');
+            if (brList) {
+                brList.innerHTML = state.brigades.map((b, idx) => {
+                    const cost = getBrigadeCost(b);
+                    const upgCost = getBrigadeUpgradeCost(b);
+                    const stats = getBrigadeStats(b);
+                    const canAfford = state.coins >= cost;
+                    const isMaxLvl = b.level >= b.maxLevel;
+                    const canUpgrade = b.count > 0 && !isMaxLvl && state.coins >= upgCost;
+
+                    return `<div class="bg-[#151d16] border border-[#28362a] rounded p-2.5 space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="font-bold text-emerald-300">${b.name} <span class="text-white bg-[#233226] px-1.5 py-0.2 rounded ml-1">x${b.count}</span> <span class="text-amber-400 text-[10px]">[Рів. ${b.level}/${b.maxLevel}]</span></div>
+                                <div class="text-[10px] text-[#9bb09e]">БК: <span class="text-amber-200">${stats.ammoLabel}</span> | Розкид: <span class="text-rose-300">±${stats.spread}м</span> | Шкода: <span class="text-emerald-300">${stats.dmg}</span></div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" data-br-idx="${idx}" ${canAfford ? '' : 'disabled'} class="buy-br-btn btn-load py-1.5 px-2 rounded text-[11px] font-bold">
+                                + РОЗРАХУНОК 🪙 ${cost}
+                            </button>
+                            <button type="button" data-br-upg-idx="${idx}" ${canUpgrade ? '' : 'disabled'} class="upg-br-btn btn-tactical py-1.5 px-2 rounded text-[11px] font-bold ${canUpgrade ? 'border-amber-400 text-amber-300' : ''}">
+                                ${b.count === 0 ? 'СПОЧАТКУ НАЙМІТЬ' : (isMaxLvl ? 'МАКС РІВЕНЬ' : `АП БК/ТОЧН. 🪙 ${upgCost}`)}
+                            </button>
+                        </div>
+                    </div>`;
+                }).join('');
+
+                brList.querySelectorAll('.buy-br-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = parseInt(btn.dataset.brIdx, 10);
+                        const b = state.brigades[idx];
+                        const cost = getBrigadeCost(b);
+                        if (b && state.coins >= cost) {
+                            addCoins(-cost);
+                            b.count++;
+                            audio.playRadioBeep();
+                            addLog(`[ШТАБ]: Прибуло підкріплення — ${b.name} (всього: ${b.count})!`, 'text-emerald-400 font-bold');
+                            renderShopUI();
+                        }
+                    });
+                });
+
+                brList.querySelectorAll('.upg-br-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = parseInt(btn.dataset.brUpgIdx, 10);
+                        const b = state.brigades[idx];
+                        const upgCost = getBrigadeUpgradeCost(b);
+                        if (b && b.count > 0 && b.level < b.maxLevel && state.coins >= upgCost) {
+                            addCoins(-upgCost);
+                            b.level++;
+                            audio.playLoadClink();
+                            addLog(`[МОДЕРНІЗАЦІЯ]: ${b.name} прокачано до рівня ${b.level} (менший розкид, кращі снаряди)!`, 'text-amber-300 font-bold');
+                            renderShopUI();
+                        }
+                    });
+                });
+            }
+        }
+
+        function setCharge(chg) {
+            state.selectedCharge = Math.max(0, Math.min(4, chg));
+            document.querySelectorAll('.charge-btn').forEach(btn => {
+                btn.classList.toggle('btn-active-amber', parseInt(btn.dataset.charge, 10) === state.selectedCharge);
+            });
+            const info = CHARGE_VELOCITIES[state.selectedCharge];
+            document.getElementById('charge-range-hint').textContent = `${info.name} (${info.minR}–${info.maxR} м)`;
+
+            for (let i = 1; i <= 4; i++) {
+                const ring = document.getElementById(`ring-${i}`);
+                ring.setAttribute('opacity', i <= state.selectedCharge ? '1' : '0.15');
+            }
+        }
+
+        function setAzimuth(mils) {
+            const val = Number.isFinite(mils) ? mils : 0;
+            state.azimuthMils = ((Math.round(val) % 6000) + 6000) % 6000;
+            document.getElementById('az-slider').value = state.azimuthMils;
+            document.getElementById('az-input').value = state.azimuthMils;
+            document.getElementById('az-display').textContent = formatMils(state.azimuthMils);
+            document.getElementById('az-deg-display').textContent = `(${(state.azimuthMils * 0.06).toFixed(1)}°)`;
+        }
+
+        function setElevation(mils) {
+            const val = Number.isFinite(mils) ? mils : 1050;
+            state.elevationMils = Math.max(750, Math.min(1400, Math.round(val)));
+            document.getElementById('elev-slider').value = state.elevationMils;
+            document.getElementById('elev-input').value = state.elevationMils;
+            document.getElementById('elev-display').textContent = state.elevationMils;
+            document.getElementById('elev-deg-display').textContent = `(${(state.elevationMils * 0.06).toFixed(1)}°)`;
+        }
+
+        function updateRulerUI() {
+            const dx = state.ruler.endX - state.ruler.startX;
+            const dy = state.ruler.endY - state.ruler.startY;
+            const dist = Math.hypot(dx, dy);
+
+            let rad = Math.atan2(dx, dy);
+            if (rad < 0) rad += 2 * Math.PI;
+            const azMils = Math.round(rad * RAD_TO_MIL) % 6000;
+            const deg = (azMils * 0.06).toFixed(1);
+
+            const targetElev = getTerrainElevation(state.ruler.endX, state.ruler.endY);
+            const dh = targetElev - MORTAR_POS.z;
+
+            document.getElementById('ruler-az').textContent = formatMils(azMils);
+            document.getElementById('ruler-deg').textContent = `(${deg}°)`;
+            document.getElementById('ruler-dist').textContent = `${Math.round(dist)} м`;
+            document.getElementById('ruler-elev').textContent = `+${targetElev} м`;
+            document.getElementById('ruler-dh').textContent = `${dh >= 0 ? '+' : ''}${dh} м`;
+        }
+
+        // --- LOADING & FIRING LOGIC ---
+        function loadMortar() {
+            if (state.gameState !== 'PLAYING' || state.isLoading || state.loadedShell) return;
+
+            if (state.selectedAmmo !== 'ORESHNIK' && state.ammo[state.selectedAmmo] <= 0) {
+                addLog(`[УВАГА]: Закінчились міни типу ${state.selectedAmmo}!`, 'text-red-400');
+                audio.playRadioBeep();
+                return;
+            }
+
+            state.isLoading = true;
+            const btnLoad = document.getElementById('btn-load');
+            const statusBadge = document.getElementById('loaded-status');
+            btnLoad.disabled = true;
+            statusBadge.textContent = 'ЗАРЯДЖАННЯ...';
+            statusBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-amber-900/60 text-amber-300 font-bold';
+
+            audio.playLoadClink();
+
+            const loadDelay = Math.max(140, Math.round(550 * Math.pow(0.8, state.upgrades.fastLoader.level - 1)));
+
+            setTimeout(() => {
+                if (state.selectedAmmo !== 'ORESHNIK') {
+                    state.ammo[state.selectedAmmo]--;
+                }
+                state.loadedShell = {
+                    ammo: state.selectedAmmo,
+                    charge: state.selectedCharge
+                };
+                state.isLoading = false;
+
+                updateAmmoUI();
+                statusBadge.textContent = `ЗАРЯДЖЕНО: ${state.loadedShell.ammo} (З-${state.loadedShell.charge})`;
+                statusBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-emerald-900/80 text-emerald-300 font-bold border border-emerald-500/40';
+
+                document.getElementById('btn-fire').disabled = false;
+                addLog(`[ЗАРЯДЖАЮЧИЙ]: Міна ${state.loadedShell.ammo} (З-${state.loadedShell.charge}) в каналі ствола!`, 'text-emerald-400');
+            }, loadDelay);
+        }
+
+        function fireMortar() {
+            if (state.gameState !== 'PLAYING' || !state.loadedShell) return;
+
+            const shellCfg = state.loadedShell;
+            state.loadedShell = null;
+            state.shotsFired++;
+            state.recoilAnim = 1.0;
+            state.muzzleFlash = 1.0;
+
+            audio.playMortarFire();
+
+            document.getElementById('btn-fire').disabled = true;
+            document.getElementById('btn-load').disabled = false;
+            const statusBadge = document.getElementById('loaded-status');
+            const { range: flatRange, tof: baseTof } = computeBallistics(shellCfg.charge, state.elevationMils);
+            const isOreshnik = shellCfg.ammo === 'ORESHNIK';
+            // Oreshnik flies hypersonically (~2.2s total flight time regardless of distance, minimal wind drift)
+            const tof = isOreshnik ? 2.2 : baseTof;
+            const azRad = state.azimuthMils * MIL_TO_RAD;
+
+            const estX = MORTAR_POS.x + Math.sin(azRad) * flatRange;
+            const estY = MORTAR_POS.y + Math.cos(azRad) * flatRange;
+            const targetZ = getTerrainElevation(estX, estY);
+            const dh = targetZ - MORTAR_POS.z;
+
+            // Downhill bonus: shooting from +120m into valley adds ~0.6m per meter of drop
+            const elevRangeCorrection = -dh * 0.60;
+
+            // Wind drift vector
+            const windRad = state.windDirMils * MIL_TO_RAD;
+            const driftMag = state.windSpeed * tof * (isOreshnik ? 0.08 : 0.35);
+            const windDriftX = Math.sin(windRad) * driftMag;
+            const windDriftY = Math.cos(windRad) * driftMag;
+
+            // Realistic dispersion
+            const dispersion = isOreshnik ? 4 : (7 + shellCfg.charge * 3.2);
+            const randAngle = Math.random() * Math.PI * 2;
+            const randDist = (Math.random() + Math.random() - 1) * dispersion;
+
+            const finalRange = Math.max(50, flatRange + elevRangeCorrection);
+            const targetX = MORTAR_POS.x + Math.sin(azRad) * finalRange + windDriftX + Math.cos(randAngle) * randDist;
+            const targetY = MORTAR_POS.y + Math.cos(azRad) * finalRange + windDriftY + Math.sin(randAngle) * randDist;
+
+            state.shellsInFlight.push({
+                id: state.shotsFired,
+                ammo: shellCfg.ammo,
+                charge: shellCfg.charge,
+                startX: MORTAR_POS.x,
+                startY: MORTAR_POS.y,
+                targetX,
+                targetY,
+                totalTof: tof,
+                remainingTof: tof,
+                whistlePlayed: false
+            });
+
+            // Counter-battery Radar Detection
+            const activeRadars = state.enemies.filter(e => e.type === 'RADAR' && e.hp > 0 && !e.blinded);
+            if (activeRadars.length > 0) {
+                state.counterBatteryThreat = Math.min(100, state.counterBatteryThreat + 25 * activeRadars.length);
+                updateCounterBatteryUI();
+                addLog(`[РЛС ВОРОГА]: Засічено вихід міни #${state.shotsFired}! Виявлення: ${Math.round(state.counterBatteryThreat)}%`, 'text-red-400 font-bold');
+                if (state.counterBatteryThreat >= 100) {
+                    triggerGameOver(
+                        'ПОЗИЦІЮ ВИКРИТО ТА НАКРИТО',
+                        'Ворожа РЛС «Зоопарк» вирахувала координати міномета після серії пострілів.'
+                    );
+                }
+            } else {
+                addLog(`[ПОСТРІЛ #${state.shotsFired}]: ${shellCfg.ammo} | Аз ${formatMils(state.azimuthMils)} | Приц ${state.elevationMils} | ТП ${tof.toFixed(1)}с`, 'text-amber-300');
+            }
+        }
+
+        function updateCounterBatteryUI() {
+            const pct = Math.round(state.counterBatteryThreat);
+            const bar = document.getElementById('cb-bar');
+            const txt = document.getElementById('cb-text');
+            bar.style.width = `${pct}%`;
+            txt.textContent = `${pct}%`;
+
+            if (pct < 40) {
+                bar.className = 'h-full bg-emerald-500 transition-all duration-300';
+                txt.className = 'font-bold text-emerald-400';
+            } else if (pct < 75) {
+                bar.className = 'h-full bg-amber-500 transition-all duration-300';
+                txt.className = 'font-bold text-amber-400';
+            } else {
+                bar.className = 'h-full bg-red-600 animate-pulse-fast transition-all duration-300';
+                txt.className = 'font-bold text-red-500 animate-pulse-fast';
+            }
+        }
+
+        // --- ENEMY SPAWNING & AI ---
+        const ENEMY_TYPES = {
+            TRUCK:   { name: 'Z Урал-4320',     hp: 45,  maxHp: 45,  speed: 13.0, armor: 0, reward: 22, color: '#f59e0b' },
+            MEDEVAC: { name: 'Z Буханка (300)', hp: 38,  maxHp: 38,  speed: 15.2, armor: 0, reward: 35, color: '#a7f3d0', isMedevac: true },
+            APC:     { name: 'Z БТР-82А',       hp: 100, maxHp: 100, speed: 10.2, armor: 1, reward: 42, color: '#f97316' },
+            TANK:    { name: 'Z Т-72Б3',        hp: 220, maxHp: 220, speed: 7.0,  armor: 2, reward: 80, color: '#ef4444' },
+            RADAR:   { name: 'Z РЛС «Зоопарк»', hp: 75,  maxHp: 75,  speed: 8.5,  armor: 0, reward: 65, color: '#c084fc' }
+        };
+
+        function spawnEnemy(typeKey, routeIdx) {
+            const spec = ENEMY_TYPES[typeKey];
+            const route = ROUTES[routeIdx % ROUTES.length];
+            // Wave scaling: enemies become +12% tougher and slightly faster every wave
+            const hpScale = 1 + (state.wave - 1) * 0.12;
+            const speedScale = 1 + Math.min(0.35, (state.wave - 1) * 0.03);
+            const scaledHp = Math.round(spec.hp * hpScale);
+
+            state.enemies.push({
+                id: Math.random().toString(36).substr(2, 6),
+                type: typeKey,
+                name: spec.name,
+                hp: scaledHp,
+                maxHp: scaledHp,
+                baseSpeed: spec.speed * speedScale,
+                speed: spec.speed * speedScale,
+                armor: spec.armor,
+                reward: spec.reward + (state.wave - 1) * 4,
+                isMedevac: !!spec.isMedevac,
+                x: route[0].x + (Math.random() * 16 - 8),
+                y: route[0].y + (Math.random() * 16 - 8),
+                route,
+                wpIdx: 1,
+                heading: Math.PI,
+                immobilized: false,
+                blinded: false,
+                radarDeployStop: typeKey === 'RADAR' ? (2 + Math.floor(Math.random() * 2)) : -1
+            });
+            updateIntelTargetsUI();
+        }
+
+        function startWave(waveNum) {
+            state.wave = waveNum;
+            document.getElementById('wave-display').textContent = waveNum;
+            randomizeWind();
+
+            if (waveNum > 1) {
+                state.ammo.HE += 6;
+                state.ammo.HEAT += 2;
+                state.ammo.SMOKE += 2;
+                updateAmmoUI();
+                addLog(`[ПОСТАЧАННЯ]: Базовий пайок (+6 ОФ, +2 БК, +2 Дим). Решту докуповуйте у вкладці БРИГАДИ / АП!`, 'text-cyan-300');
+            }
+
+            const queue = [];
+            const count = 4 + waveNum * 2;
+            for (let i = 0; i < count; i++) {
+                if (waveNum >= 2 && (i === 1 || (waveNum >= 5 && i === 5))) {
+                    queue.push('RADAR');
+                } else if (i % 3 === 2) {
+                    queue.push('MEDEVAC');
+                } else if (waveNum >= 2 && i % 4 === 3) {
+                    queue.push('TANK');
+                } else if (i % 2 === 1) {
+                    queue.push('APC');
+                } else {
+                    queue.push('TRUCK');
+                }
+            }
+
+            state.waveQueue = queue;
+            state.spawnTimer = 1.2;
+            addLog(`[РОЗВІДКА]: Хвиля #${waveNum} (посилення броні +${(waveNum - 1) * 12}%). Виявлено колону (${queue.length} од. Z-техніки)!`, 'text-amber-400');
+        }
+
+        function startWave(waveNum) {
+            state.wave = waveNum;
+            document.getElementById('wave-display').textContent = waveNum;
+            randomizeWind();
+
+            if (waveNum > 1) {
+                state.ammo.HE += 14;
+                state.ammo.HEAT += 6;
+                state.ammo.SMOKE += 4;
+                updateAmmoUI();
+                addLog(`[ПОСТАЧАННЯ]: Підвезли БК (+14 ОФ, +6 БК, +4 Дим, Орєшнік ∞). Вітер змінився!`, 'text-cyan-300');
+            }
+
+            const queue = [];
+            const count = 3 + waveNum * 2;
+            for (let i = 0; i < count; i++) {
+                if (waveNum >= 2 && i === 1) {
+                    queue.push('RADAR');
+                } else if (waveNum >= 3 && i % 4 === 3) {
+                    queue.push('TANK');
+                } else if (i % 2 === 1) {
+                    queue.push('APC');
+                } else {
+                    queue.push('TRUCK');
+                }
+            }
+
+            state.waveQueue = queue;
+            state.spawnTimer = 1.2;
+            addLog(`[РОЗВІДКА]: Хвиля #${waveNum}. Виявлено колону (${queue.length} од. техніки)!`, 'text-amber-400');
+        }
+
+        function updateIntelTargetsUI() {
+            const list = document.getElementById('active-targets-list');
+            if (!list) return;
+            const alive = state.enemies.filter(e => e.hp > 0);
+            if (alive.length === 0) {
+                list.innerHTML = '<div class="text-[#7e9181]">Активних цілей на маршрутах немає.</div>';
+                return;
+            }
+            list.innerHTML = alive.map(e => {
+                const sq = getGridSquareName(e.x, e.y);
+                const status = e.immobilized ? ' [ЗНЕДВИЖЕНИЙ]' : (e.blinded ? ' [У ДИМУ]' : (e.type === 'RADAR' && e.speed === 0 ? ' [СКАНУЄ!]' : ''));
+                return `<div class="flex justify-between items-center bg-[#151d16] px-2 py-1 rounded border border-[#263428]">
+                    <span class="font-bold text-amber-300">${e.name} <span class="text-[#7e9181]">(Кв. ${sq})</span>${status}</span>
+                    <span class="text-emerald-400 font-bold">${e.hp}/${e.maxHp} HP</span>
+                </div>`;
+            }).join('');
+        }
+
+        // --- SHELL IMPACT & DAMAGE RESOLUTION ---
+        function awardKill(enemy) {
+            enemy.hp = 0;
+            state.kills++;
+            const reward = enemy.reward || 30;
+            addCoins(reward);
+            document.getElementById('score-display').textContent = state.kills;
+            spawnFloatingText(enemy.x, enemy.y, `+${reward}🪙 ЗНИЩЕНО!`, '#facc15');
+            if (!document.getElementById('panel-shop').classList.contains('hidden')) {
+                renderShopUI();
+            }
+        }
+
+        function detonateShell(shell) {
+            const { targetX: x, targetY: y, ammo, id } = shell;
+            const sq = getGridSquareName(x, y);
+            audio.playExplosion(ammo === 'SMOKE');
+
+            const dmgMult = 1 + (state.upgrades.warheadDmg.level - 1) * 0.25;
+            const radMult = 1 + (state.upgrades.blastRadius.level - 1) * 0.20;
+
+            if (ammo === 'SMOKE') {
+                state.smokeClouds.push({ x, y, radius: 100 * radMult, life: 34, maxLife: 34 });
+                state.explosions.push({ x, y, maxR: 50 * radMult, age: 0, maxAge: 0.6, color: 'rgba(203, 213, 225, 0.85)' });
+                addLog(`[РОЗРИВ #${id}]: Димова завіса в кв. ${sq} (${Math.round(x)}, ${Math.round(y)}).`, 'text-cyan-300');
+                return;
+            }
+
+            if (ammo === 'ORESHNIK') {
+                const subCount = 5 + (state.upgrades.oreshnikMirv.level - 1) * 2;
+                for (let k = 0; k < subCount; k++) {
+                    const ang = (k / subCount) * Math.PI * 2 + Math.random() * 0.4;
+                    const off = k === 0 ? 0 : (32 + Math.random() * 58) * radMult;
+                    const sx = x + Math.cos(ang) * off;
+                    const sy = y + Math.sin(ang) * off;
+                    state.craters.push({ x: sx, y: sy, r: 16 });
+                    state.explosions.push({
+                        x: sx, y: sy,
+                        maxR: 58 * radMult,
+                        age: 0,
+                        maxAge: 0.9,
+                        color: 'rgba(244, 63, 94, 0.95)'
+                    });
+                }
+                while (state.craters.length > 90) state.craters.shift();
+
+                const blastRadius = 95 * radMult;
+                let hitCount = 0;
+                state.enemies.forEach(enemy => {
+                    if (enemy.hp <= 0) return;
+                    const d = Math.hypot(enemy.x - x, enemy.y - y);
+                    if (d <= blastRadius) {
+                        hitCount++;
+                        // Balanced damage: effective against soft targets, requires upgrades or HEAT against heavy tanks
+                        const baseOreshnikDmg = 72 + (state.upgrades.oreshnikMirv.level - 1) * 35;
+                        const armorPenalty = enemy.armor === 2 ? 0.55 : (enemy.armor === 1 ? 0.8 : 1.0);
+                        const dmg = Math.round(baseOreshnikDmg * dmgMult * armorPenalty * (1 - (d / blastRadius) * 0.45));
+                        enemy.hp -= dmg;
+                        if (enemy.hp <= 0) {
+                            awardKill(enemy);
+                        } else {
+                            spawnFloatingText(enemy.x, enemy.y, `-${dmg} HP`, '#fb7185');
+                        }
+                    }
+                });
+                updateIntelTargetsUI();
+                spawnFloatingText(x, y + 10, 'ОРЄШНІК: КАСЕТИ!', '#f43f5e');
+                addLog(`[ОРЄШНІК #${id}]: Гіперзвуковий удар у кв. ${sq}! Уражено Z-цілей: ${hitCount}.`, 'text-rose-400 font-bold');
+                return;
+            }
+
+            if (ammo === 'BRIGADE_SHELL') {
+                const brDmg = shell.customDmg || 30;
+                const brRad = shell.customRadius || 38;
+                const brLvl = shell.brigadeLevel || 1;
+                state.craters.push({ x, y, r: 10 });
+                if (state.craters.length > 90) state.craters.shift();
+                state.explosions.push({
+                    x, y,
+                    maxR: brRad,
+                    age: 0,
+                    maxAge: 0.65,
+                    color: 'rgba(56, 189, 248, 0.85)'
+                });
+
+                let brHit = false;
+                state.enemies.forEach(enemy => {
+                    if (enemy.hp <= 0) return;
+                    const d = Math.hypot(enemy.x - x, enemy.y - y);
+                    if (d <= brRad) {
+                        brHit = true;
+                        let armorMult = 1.0;
+                        if (brLvl < 4) {
+                            if (enemy.armor === 1) armorMult = 0.35;
+                            if (enemy.armor === 2) armorMult = 0.08;
+                        } else {
+                            if (enemy.armor === 2) armorMult = 0.65;
+                        }
+                        const dmg = Math.max(2, Math.round(brDmg * armorMult * (1 - (d / brRad) * 0.5)));
+                        enemy.hp -= dmg;
+                        if (enemy.hp <= 0) {
+                            awardKill(enemy);
+                            addLog(`[БРИГАДА]: Добила ${enemy.name} у кв. ${sq} (+${enemy.reward}🪙)!`, 'text-sky-300');
+                        } else {
+                            spawnFloatingText(enemy.x, enemy.y, `-${dmg}`, '#38bdf8');
+                        }
+                    }
+                });
+                if (!brHit) {
+                    spawnFloatingText(x, y, 'ПРОМАХ БР', '#64748b');
+                }
+                updateIntelTargetsUI();
+                return;
+            }
+
+            state.craters.push({ x, y, r: ammo === 'HE' ? 15 : 9 });
+            if (state.craters.length > 90) state.craters.shift();
+
+            const blastRadius = (ammo === 'HE' ? 54 : 26) * radMult;
+            const maxDamage = (ammo === 'HE' ? 75 : 200) * dmgMult;
+
+            state.explosions.push({
+                x, y,
+                maxR: blastRadius,
+                age: 0,
+                maxAge: 0.75,
+                color: ammo === 'HE' ? 'rgba(251, 146, 60, 0.9)' : 'rgba(250, 204, 21, 0.95)'
+            });
+
+            let hitAny = false;
+            let closestDist = 9999;
+
+            state.enemies.forEach(enemy => {
+                if (enemy.hp <= 0) return;
+                const d = Math.hypot(enemy.x - x, enemy.y - y);
+                if (d < closestDist) closestDist = d;
+
+                if (d <= blastRadius) {
+                    hitAny = true;
+                    const falloff = 1 - (d / blastRadius) * 0.6;
+                    let dmg = maxDamage * falloff;
+
+                    if (ammo === 'HE') {
+                        if (enemy.armor === 1) dmg *= 0.45;
+                        if (enemy.armor === 2) {
+                            dmg *= 0.12;
+                            if (d < 18 && !enemy.immobilized) {
+                                enemy.immobilized = true;
+                                spawnFloatingText(enemy.x, enemy.y + 18, 'ЗБИТО ГУСЕНИЦЮ!', '#fbbf24');
+                            }
+                        }
+                    } else if (ammo === 'HEAT') {
+                        if (d > 18) dmg *= 0.4;
+                    }
+
+                    enemy.hp -= Math.round(dmg);
+                    if (enemy.hp <= 0) {
+                        awardKill(enemy);
+                        addLog(`[РОЗРИВ #${id} — ЦІЛЬ!]: ${enemy.name} знищено в кв. ${sq} (+${enemy.reward}🪙)!`, 'text-emerald-400 font-bold');
+                    } else {
+                        spawnFloatingText(enemy.x, enemy.y, `-${Math.round(dmg)} HP`, '#f97316');
+                        addLog(`[РОЗРИВ #${id} — ВЛУЧАННЯ]: ${enemy.name} (-${Math.round(dmg)} HP, зал. ${enemy.hp}).`, 'text-amber-300');
+                    }
+                }
+            });
+
+            updateIntelTargetsUI();
+
+            if (!hitAny) {
+                if (closestDist < 140) {
+                    const msg = closestDist < 75 ? 'БЛИЗЬКО! КОРЕКТУЙТЕ!' : `ВІДХИЛЕННЯ ~${Math.round(closestDist)}м`;
+                    spawnFloatingText(x, y, msg, '#94a3b8');
+                    addLog(`[РОЗРИВ #${id}]: Кв. ${sq} — відхилення ${Math.round(closestDist)} м від цілі.`, 'text-[#9bb09e]');
+                } else {
+                    spawnFloatingText(x, y, 'МОЛОКО', '#64748b');
+                    addLog(`[РОЗРИВ #${id}]: Кв. ${sq} — цілей поблизу немає.`, 'text-[#7e9181]');
+                }
+            }
+        }
+
+        function spawnFloatingText(x, y, text, color) {
+            state.floatingTexts.push({ x, y, text, color, life: 2.6 });
+        }
+
+        function triggerGameOver(title, reason) {
+            if (state.gameState === 'GAMEOVER') return;
+            state.gameState = 'GAMEOVER';
+            document.getElementById('go-title').textContent = title;
+            document.getElementById('go-reason').textContent = reason;
+            document.getElementById('go-waves').textContent = state.wave;
+            document.getElementById('go-kills').textContent = state.kills;
+            document.getElementById('go-shots').textContent = state.shotsFired;
+            const goModal = document.getElementById('modal-gameover');
+            goModal.style.display = 'flex';
+            goModal.classList.remove('hidden');
+        }
+
+        // --- SIMULATION UPDATE LOOP ---
+        let lastTime = performance.now();
+        let intelRefreshTimer = 0;
+
+        function update(dt) {
+            if (state.gameState !== 'PLAYING') return;
+
+            state.recoilAnim = Math.max(0, state.recoilAnim - dt * 4);
+            state.muzzleFlash = Math.max(0, state.muzzleFlash - dt * 8);
+
+            const activeRadars = state.enemies.filter(e => e.type === 'RADAR' && e.hp > 0 && !e.blinded);
+            if (activeRadars.length === 0 && state.counterBatteryThreat > 0) {
+                state.counterBatteryThreat = Math.max(0, state.counterBatteryThreat - dt * 2.5);
+                updateCounterBatteryUI();
+            }
+
+            if (state.waveQueue && state.waveQueue.length > 0) {
+                state.spawnTimer -= dt;
+                if (state.spawnTimer <= 0) {
+                    const nextType = state.waveQueue.shift();
+                    const routeIdx = Math.floor(Math.random() * ROUTES.length);
+                    spawnEnemy(nextType, routeIdx);
+                    state.spawnTimer = Math.max(4.5, 9 - state.wave * 0.5);
+                }
+            } else if (state.enemies.filter(e => e.hp > 0).length === 0) {
+                state.waveBreakTimer += dt;
+                if (state.waveBreakTimer >= 4.0) {
+                    state.waveBreakTimer = 0;
+                    startWave(state.wave + 1);
+                }
+            }
+
+            for (let i = state.smokeClouds.length - 1; i >= 0; i--) {
+                state.smokeClouds[i].life -= dt;
+                if (state.smokeClouds[i].life <= 0) state.smokeClouds.splice(i, 1);
+            }
+
+            const trackerEl = document.getElementById('flight-tracker');
+            trackerEl.innerHTML = '';
+
+            for (let i = state.shellsInFlight.length - 1; i >= 0; i--) {
+                const s = state.shellsInFlight[i];
+                s.remainingTof -= dt;
+
+                if (s.remainingTof <= 1.3 && !s.whistlePlayed) {
+                    s.whistlePlayed = true;
+                    audio.playWhistle();
+                }
+
+                if (s.remainingTof <= 0) {
+                    detonateShell(s);
+                    state.shellsInFlight.splice(i, 1);
+                } else {
+                    const badge = document.createElement('div');
+                    badge.className = 'bg-[#131a14]/90 border border-amber-500/50 rounded px-2.5 py-1 text-[11px] text-amber-300 flex items-center gap-2';
+                    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span> Міна #${s.id} (${s.ammo}): <strong>${s.remainingTof.toFixed(1)} с</strong>`;
+                    trackerEl.appendChild(badge);
+                }
+            }
+
+            for (let i = state.explosions.length - 1; i >= 0; i--) {
+                state.explosions[i].age += dt;
+                if (state.explosions[i].age >= state.explosions[i].maxAge) state.explosions.splice(i, 1);
+            }
+            for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+                state.floatingTexts[i].life -= dt;
+                state.floatingTexts[i].y += dt * 12;
+                if (state.floatingTexts[i].life <= 0) state.floatingTexts.splice(i, 1);
+            }
+
+            state.enemies.forEach(enemy => {
+                if (enemy.hp <= 0) return;
+
+                enemy.blinded = state.smokeClouds.some(sc => Math.hypot(sc.x - enemy.x, sc.y - enemy.y) <= sc.radius);
+
+                if (enemy.type === 'RADAR' && enemy.wpIdx === enemy.radarDeployStop) {
+                    enemy.speed = 0;
+                    return;
+                }
+
+                if (enemy.immobilized) {
+                    enemy.speed = 0;
+                    return;
+                }
+
+                enemy.speed = enemy.blinded ? enemy.baseSpeed * 0.35 : enemy.baseSpeed;
+
+                const targetWp = enemy.route[enemy.wpIdx];
+                if (!targetWp) return;
+
+                const dx = targetWp.x - enemy.x;
+                const dy = targetWp.y - enemy.y;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist < 12) {
+                    enemy.wpIdx++;
+                    if (enemy.wpIdx >= enemy.route.length) {
+                        enemy.hp = 0;
+                        if (enemy.isMedevac) {
+                            // Medevac evacuates 300-series wounded, reinforcing enemy morale/wave instead of instant breach
+                            addLog(`[ЕВАКУАЦІЯ 300-Х]: ${enemy.name} вивезла поранених Z-бійців у тил! Наступна хвиля буде сильнішою.`, 'text-amber-400 font-bold');
+                        } else {
+                            state.breaches++;
+                            addLog(`[ТРИВОГА!]: ${enemy.name} прорвав рубіж оборони! (${state.breaches}/${state.maxBreaches})`, 'text-red-500 font-bold');
+                            if (state.breaches >= state.maxBreaches) {
+                                triggerGameOver(
+                                    'РУБІЖ ОБОРОНИ ПРОРВАНО',
+                                    'Занадто багато ворожої Z-техніки прорвалося крізь ваш сектор відповідальності.'
+                                );
+                            }
+                        }
+                        updateIntelTargetsUI();
+                    }
+                } else {
+                    enemy.heading = Math.atan2(dx, dy);
+                    enemy.x += (dx / dist) * enemy.speed * dt;
+                    enemy.y += (dy / dist) * enemy.speed * dt;
+                }
+            });
+
+            intelRefreshTimer += dt;
+            if (intelRefreshTimer >= 1.5) {
+                intelRefreshTimer = 0;
+                updateIntelTargetsUI();
+            }
+
+            // Autonomous Allied Brigades AI (inaccurate & weak at Lv.1, improves with upgrades)
+            const aliveEnemies = state.enemies.filter(e => e.hp > 0);
+            state.brigades.forEach(b => {
+                if (b.count <= 0) return;
+                const stats = getBrigadeStats(b);
+                b.timer -= dt;
+                if (b.timer <= 0 && aliveEnemies.length > 0) {
+                    b.timer = stats.cooldown;
+                    for (let c = 0; c < b.count; c++) {
+                        const target = aliveEnemies[(c + Math.floor(Math.random() * aliveEnemies.length)) % aliveEnemies.length];
+                        // Poor lead calculation at low levels + large random scatter
+                        const leadFactor = 0.3 + (b.level - 1) * 0.28;
+                        const angleErr = Math.random() * Math.PI * 2;
+                        const distErr = (0.25 + Math.random() * 0.75) * stats.spread;
+                        const aimX = target.x + Math.sin(target.heading) * target.speed * leadFactor + Math.cos(angleErr) * distErr;
+                        const aimY = target.y + Math.cos(target.heading) * target.speed * leadFactor + Math.sin(angleErr) * distErr;
+
+                        state.shellsInFlight.push({
+                            id: `БР`,
+                            ammo: 'BRIGADE_SHELL',
+                            customDmg: stats.dmg,
+                            customRadius: stats.radius,
+                            brigadeLevel: b.level,
+                            charge: 2,
+                            startX: b.x,
+                            startY: b.y,
+                            targetX: aimX,
+                            targetY: aimY,
+                            totalTof: 2.1,
+                            remainingTof: 2.1,
+                            whistlePlayed: true
+                        });
+                    }
+                }
+            });
+        }
+
+        // --- TOPOGRAPHIC MAP RENDERING WITH PAN & ZOOM ---
+        function resizeCanvas() {
+            const container = document.getElementById('map-container');
+            if (!container) return;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function worldToScreen(wx, wy) {
+            const baseSx = (wx / WORLD_W) * canvas.width;
+            const baseSy = canvas.height - (wy / WORLD_H) * canvas.height;
+            return {
+                x: baseSx * state.cam.zoom + state.cam.panX,
+                y: baseSy * state.cam.zoom + state.cam.panY
+            };
+        }
+
+        function screenToWorld(sx, sy) {
+            const baseSx = (sx - state.cam.panX) / state.cam.zoom;
+            const baseSy = (sy - state.cam.panY) / state.cam.zoom;
+            const wx = (baseSx / canvas.width) * WORLD_W;
+            const wy = ((canvas.height - baseSy) / canvas.height) * WORLD_H;
+            return {
+                x: Math.max(0, Math.min(WORLD_W, wx)),
+                y: Math.max(0, Math.min(WORLD_H, wy))
+            };
+        }
+
+        function renderMap() {
+            const w = canvas.width;
+            const h = canvas.height;
+            const z = state.cam.zoom;
+
+            ctx.fillStyle = '#0e140f';
+            ctx.fillRect(0, 0, w, h);
+
+            // 1. TOPOGRAPHIC CONTOUR LINES (ІЗОГІПСИ)
+            ctx.lineWidth = 1;
+            const hillCenter = worldToScreen(MORTAR_POS.x, MORTAR_POS.y);
+            [60, 115, 175, 240, 310].forEach((rMeters, idx) => {
+                const rx = (rMeters / WORLD_W) * w * z;
+                const ry = (rMeters / WORLD_H) * h * z;
+                ctx.strokeStyle = idx === 0 ? 'rgba(245, 158, 11, 0.28)' : 'rgba(92, 124, 96, 0.22)';
+                ctx.beginPath();
+                ctx.ellipse(hillCenter.x, hillCenter.y, rx, ry, 0, 0, Math.PI * 2);
+                ctx.stroke();
+            });
+
+            const nwCenter = worldToScreen(620, 1420);
+            [80, 160, 240].forEach(rMeters => {
+                const rx = (rMeters / WORLD_W) * w * z;
+                const ry = (rMeters / WORLD_H) * h * z;
+                ctx.strokeStyle = 'rgba(92, 124, 96, 0.18)';
+                ctx.beginPath();
+                ctx.ellipse(nwCenter.x, nwCenter.y, rx, ry, 0.3, 0, Math.PI * 2);
+                ctx.stroke();
+            });
+
+            // River in Eastern Valley
+            ctx.strokeStyle = 'rgba(34, 139, 175, 0.28)';
+            ctx.lineWidth = Math.max(5, (28 / WORLD_W) * w * z);
+            ctx.beginPath();
+            const rStart = worldToScreen(1700, 1800);
+            const rMid = worldToScreen(1460, 980);
+            const rEnd = worldToScreen(1180, 0);
+            ctx.moveTo(rStart.x, rStart.y);
+            ctx.quadraticCurveTo(rMid.x, rMid.y, rEnd.x, rEnd.y);
+            ctx.stroke();
+
+            // 2. ROADS
+            ROUTES.forEach((route, idx) => {
+                ctx.strokeStyle = idx === 0 ? 'rgba(168, 162, 142, 0.34)' : 'rgba(130, 125, 108, 0.2)';
+                ctx.lineWidth = (idx === 0 ? 4 : 2.5) * z;
+                ctx.setLineDash(idx === 0 ? [] : [8 * z, 6 * z]);
+                ctx.beginPath();
+                route.forEach((pt, pIdx) => {
+                    const s = worldToScreen(pt.x, pt.y);
+                    if (pIdx === 0) ctx.moveTo(s.x, s.y);
+                    else ctx.lineTo(s.x, s.y);
+                });
+                ctx.stroke();
+                ctx.setLineDash([]);
+            });
+
+            // 3. TACTICAL COORDINATE GRID (300m squares: A1..H6)
+            ctx.strokeStyle = 'rgba(65, 92, 69, 0.26)';
+            ctx.lineWidth = 1;
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.fillStyle = 'rgba(126, 145, 129, 0.5)';
+
+            for (let gx = 0; gx <= WORLD_W; gx += GRID_STEP) {
+                const s = worldToScreen(gx, 0);
+                ctx.beginPath();
+                ctx.moveTo(s.x, 0);
+                ctx.lineTo(s.x, h);
+                ctx.stroke();
+            }
+            for (let gy = 0; gy <= WORLD_H; gy += GRID_STEP) {
+                const s = worldToScreen(0, gy);
+                ctx.beginPath();
+                ctx.moveTo(0, s.y);
+                ctx.lineTo(w, s.y);
+                ctx.stroke();
+            }
+            // Square Labels (A1..H6)
+            for (let cx = 0; cx < 8; cx++) {
+                for (let cy = 0; cy < 6; cy++) {
+                    const wx = cx * GRID_STEP + 18;
+                    const wy = (5 - cy) * GRID_STEP + GRID_STEP - 22;
+                    const s = worldToScreen(wx, wy);
+                    ctx.fillText(`${COLS[cx]}${cy + 1}`, s.x, s.y);
+                }
+            }
+
+            // 4. CRATERS
+            state.craters.forEach(c => {
+                const s = worldToScreen(c.x, c.y);
+                const sr = (c.r / WORLD_W) * w * z;
+                ctx.fillStyle = 'rgba(8, 10, 8, 0.8)';
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, Math.max(2.5, sr), 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // 5. MORTAR AIMING AZIMUTH LINE
+            const mScreen = worldToScreen(MORTAR_POS.x, MORTAR_POS.y);
+            const azRad = state.azimuthMils * MIL_TO_RAD;
+            const { range: currentFlatRange } = computeBallistics(state.selectedCharge, state.elevationMils);
+            const aimWorldX = MORTAR_POS.x + Math.sin(azRad) * currentFlatRange;
+            const aimWorldY = MORTAR_POS.y + Math.cos(azRad) * currentFlatRange;
+            const aimScreen = worldToScreen(aimWorldX, aimWorldY);
+
+            ctx.strokeStyle = 'rgba(34, 197, 94, 0.25)';
+            ctx.setLineDash([4, 6]);
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(mScreen.x, mScreen.y);
+            ctx.lineTo(aimScreen.x, aimScreen.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 6. PLAYER MORTAR POSITION (+120m HILL)
+            ctx.save();
+            ctx.translate(mScreen.x, mScreen.y);
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 11px "JetBrains Mono", monospace';
+            ctx.fillText('2Б14 (+120м)', 14, 4);
+
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, 10, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.rotate(azRad);
+            const recoilOffset = state.recoilAnim * 4;
+            ctx.fillStyle = '#4ade80';
+            ctx.fillRect(-2.5, -14 + recoilOffset, 5, 16);
+
+            if (state.muzzleFlash > 0) {
+                ctx.fillStyle = `rgba(253, 224, 71, ${state.muzzleFlash})`;
+                ctx.beginPath();
+                ctx.arc(0, -16, 12 * state.muzzleFlash, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // 6b. ALLIED AUTONOMOUS BRIGADE POSITIONS
+            state.brigades.forEach(b => {
+                if (b.count <= 0) return;
+                const bs = worldToScreen(b.x, b.y);
+                ctx.save();
+                ctx.translate(bs.x, bs.y);
+                ctx.strokeStyle = b.color;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(-8, -8, 16, 16);
+                ctx.fillStyle = b.color;
+                ctx.font = 'bold 10px "JetBrains Mono", monospace';
+                ctx.fillText(`${b.name.split(' ')[0]} x${b.count}`, 12, 3);
+                ctx.restore();
+            });
+
+            // 7. ENEMY VEHICLES
+            state.enemies.forEach(enemy => {
+                if (enemy.hp <= 0) return;
+                const s = worldToScreen(enemy.x, enemy.y);
+
+                ctx.save();
+                ctx.translate(s.x, s.y);
+
+                if (enemy.type === 'RADAR' && enemy.speed === 0 && !enemy.blinded) {
+                    const pulse = (performance.now() % 1800) / 1800;
+                    ctx.strokeStyle = `rgba(192, 132, 252, ${1 - pulse})`;
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 10 + pulse * 36 * z, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                ctx.save();
+                ctx.rotate(enemy.heading);
+                ctx.scale(Math.max(0.85, z * 0.9), Math.max(0.85, z * 0.9));
+                ctx.fillStyle = enemy.immobilized ? '#78716c' : ENEMY_TYPES[enemy.type].color;
+                ctx.strokeStyle = '#090d0a';
+                ctx.lineWidth = 1.5;
+
+                if (enemy.type === 'TRUCK') {
+                    ctx.fillRect(-5, -9, 10, 18);
+                    ctx.strokeRect(-5, -9, 10, 18);
+                } else if (enemy.type === 'MEDEVAC') {
+                    ctx.fillRect(-5.5, -9.5, 11, 19);
+                    ctx.strokeRect(-5.5, -9.5, 11, 19);
+                    // Red medical cross on roof
+                    ctx.fillStyle = '#dc2626';
+                    ctx.fillRect(-1.5, -5, 3, 10);
+                    ctx.fillRect(-5, -1.5, 10, 3);
+                } else if (enemy.type === 'APC') {
+                    ctx.fillRect(-6.5, -11, 13, 22);
+                    ctx.strokeRect(-6.5, -11, 13, 22);
+                    ctx.fillStyle = '#1c1917';
+                    ctx.beginPath();
+                    ctx.arc(0, -2, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (enemy.type === 'TANK') {
+                    ctx.fillRect(-8, -12, 16, 24);
+                    ctx.strokeRect(-8, -12, 16, 24);
+                    ctx.fillStyle = '#991b1b';
+                    ctx.beginPath();
+                    ctx.arc(0, 1, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillRect(-1.5, -18, 3, 14);
+                } else if (enemy.type === 'RADAR') {
+                    ctx.fillRect(-6, -10, 12, 20);
+                    ctx.strokeRect(-6, -10, 12, 20);
+                    ctx.strokeStyle = '#f3e8ff';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 5, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                const hpPct = enemy.hp / enemy.maxHp;
+                ctx.fillStyle = 'rgba(0,0,0,0.75)';
+                ctx.fillRect(-14, -20, 28, 3.5);
+                ctx.fillStyle = hpPct > 0.5 ? '#ef4444' : '#f59e0b';
+                ctx.fillRect(-14, -20, 28 * hpPct, 3.5);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = 'bold 10px "JetBrains Mono", monospace';
+                ctx.fillText(enemy.name, 12, 3);
+                if (enemy.blinded) {
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillText('[ДИМ]', 12, 13);
+                }
+                ctx.restore();
+            });
+
+            // 8. SMOKE SCREENS
+            state.smokeClouds.forEach(sc => {
+                const s = worldToScreen(sc.x, sc.y);
+                const sr = (sc.radius / WORLD_W) * w * z;
+                const alpha = Math.min(0.65, (sc.life / sc.maxLife) * 0.8);
+                const grad = ctx.createRadialGradient(s.x, s.y, sr * 0.1, s.x, s.y, sr);
+                grad.addColorStop(0, `rgba(226, 232, 240, ${alpha})`);
+                grad.addColorStop(1, 'rgba(148, 163, 184, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, sr, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // 9. IN-FLIGHT SHELLS
+            state.shellsInFlight.forEach(sh => {
+                const pStart = worldToScreen(sh.startX, sh.startY);
+                const pEnd = worldToScreen(sh.targetX, sh.targetY);
+                const progress = 1 - (sh.remainingTof / sh.totalTof);
+
+                const curX = pStart.x + (pEnd.x - pStart.x) * progress;
+                const curY = pStart.y + (pEnd.y - pStart.y) * progress;
+                const isOreshnik = sh.ammo === 'ORESHNIK';
+                const arcHeight = Math.sin(progress * Math.PI) * (isOreshnik ? 95 : 55) * z;
+
+                ctx.strokeStyle = isOreshnik ? 'rgba(244, 63, 94, 0.85)' : 'rgba(251, 191, 36, 0.35)';
+                ctx.lineWidth = isOreshnik ? 3 : 1.5;
+                ctx.beginPath();
+                ctx.moveTo(pStart.x, pStart.y);
+                ctx.lineTo(curX, curY - arcHeight);
+                ctx.stroke();
+
+                ctx.fillStyle = isOreshnik ? '#fb7185' : '#fef08a';
+                ctx.beginPath();
+                ctx.arc(curX, curY - arcHeight, isOreshnik ? 5 : 3.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // 10. EXPLOSIONS
+            state.explosions.forEach(ex => {
+                const s = worldToScreen(ex.x, ex.y);
+                const progress = ex.age / ex.maxAge;
+                const sr = ((ex.maxR * Math.sin(progress * Math.PI * 0.8)) / WORLD_W) * w * z;
+                ctx.strokeStyle = ex.color;
+                ctx.lineWidth = 2.5 * (1 - progress);
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, Math.max(4, sr), 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = `rgba(251, 146, 60, ${(1 - progress) * 0.35})`;
+                ctx.fill();
+            });
+
+            // 11. INTERACTIVE TACTICAL RULER
+            const rulerStart = worldToScreen(state.ruler.startX, state.ruler.startY);
+            const rulerEnd = worldToScreen(state.ruler.endX, state.ruler.endY);
+
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(rulerStart.x, rulerStart.y);
+            ctx.lineTo(rulerEnd.x, rulerEnd.y);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(rulerStart.x, rulerStart.y, 22, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(rulerEnd.x, rulerEnd.y, 8, 0, Math.PI * 2);
+            ctx.moveTo(rulerEnd.x - 13, rulerEnd.y);
+            ctx.lineTo(rulerEnd.x + 13, rulerEnd.y);
+            ctx.moveTo(rulerEnd.x, rulerEnd.y - 13);
+            ctx.lineTo(rulerEnd.x, rulerEnd.y + 13);
+            ctx.stroke();
+
+            // 12. FLOATING POPUPS
+            state.floatingTexts.forEach(ft => {
+                const s = worldToScreen(ft.x, ft.y);
+                ctx.fillStyle = ft.color;
+                ctx.font = 'bold 11px "JetBrains Mono", monospace';
+                ctx.fillText(ft.text, s.x - 30, s.y - 14);
+            });
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.1, (now - lastTime) / 1000);
+            lastTime = now;
+
+            update(dt);
+            renderMap();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // --- CANVAS POINTER, ZOOM & PAN EVENTS ---
+        function handlePointerDown(clientX, clientY, button) {
+            const rect = canvas.getBoundingClientRect();
+            const sx = clientX - rect.left;
+            const sy = clientY - rect.top;
+
+            if (button === 1 || (button === 0 && state.spaceDown)) {
+                state.cam.isPanning = true;
+                state.cam.lastClientX = clientX;
+                state.cam.lastClientY = clientY;
+                return;
+            }
+
+            const pos = screenToWorld(sx, sy);
+            state.ruler.active = true;
+
+            if (button === 2) {
+                state.ruler.startX = pos.x;
+                state.ruler.startY = pos.y;
+                state.ruler.endX = pos.x;
+                state.ruler.endY = pos.y;
+            } else {
+                state.ruler.startX = MORTAR_POS.x;
+                state.ruler.startY = MORTAR_POS.y;
+                state.ruler.endX = pos.x;
+                state.ruler.endY = pos.y;
+            }
+            updateRulerUI();
+        }
+
+        function handlePointerMove(clientX, clientY) {
+            if (state.cam.isPanning) {
+                state.cam.panX += clientX - state.cam.lastClientX;
+                state.cam.panY += clientY - state.cam.lastClientY;
+                state.cam.lastClientX = clientX;
+                state.cam.lastClientY = clientY;
+                return;
+            }
+            if (!state.ruler.active) return;
+            const rect = canvas.getBoundingClientRect();
+            const pos = screenToWorld(clientX - rect.left, clientY - rect.top);
+            state.ruler.endX = pos.x;
+            state.ruler.endY = pos.y;
+            updateRulerUI();
+        }
+
+        canvas.addEventListener('contextmenu', e => e.preventDefault());
+        canvas.addEventListener('mousedown', e => handlePointerDown(e.clientX, e.clientY, e.button));
+        window.addEventListener('mousemove', e => handlePointerMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', () => {
+            state.ruler.active = false;
+            state.cam.isPanning = false;
+        });
+
+        canvas.addEventListener('wheel', e => {
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            const my = e.clientY - rect.top;
+
+            const oldZoom = state.cam.zoom;
+            const factor = e.deltaY < 0 ? 1.15 : 0.87;
+            const newZoom = Math.max(0.85, Math.min(2.6, oldZoom * factor));
+
+            state.cam.panX = mx - (mx - state.cam.panX) * (newZoom / oldZoom);
+            state.cam.panY = my - (my - state.cam.panY) * (newZoom / oldZoom);
+            state.cam.zoom = newZoom;
+        }, { passive: false });
+
+        canvas.addEventListener('touchstart', e => {
+            if (e.touches.length > 0) {
+                handlePointerDown(e.touches[0].clientX, e.touches[0].clientY, 0);
+            }
+        }, { passive: true });
+        canvas.addEventListener('touchmove', e => {
+            if (e.touches.length > 0) {
+                handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+        canvas.addEventListener('touchend', () => {
+            state.ruler.active = false;
+            state.cam.isPanning = false;
+        });
+
+        // --- UI & BUTTON BINDINGS ---
+        const TUTORIAL_STEPS = [
+            {
+                title: '1. ЗАМІР ЦІЛІ ЛІНІЙКОЮ',
+                desc: 'Затисніть ЛКМ на мапі й потягніть до точки попереду руху колони (враховуйте час польоту міни ~12–20 с). У верхньому лівому куті з’являться Азимут, Дальність і Перепад висот ΔH.',
+                highlightId: 'map-container'
+            },
+            {
+                title: '2. ТАБЛИЦЯ СТРІЛЬБИ ТА ПОПРАВКИ',
+                desc: 'Відкрийте «ТАБЛИЦЯ СТРІЛЬБИ», оберіть заряд (0–4) і знайдіть потрібну дальність. Оскільки ви на висоті +120м і стріляєте вниз, міна летить на ~50м далі — візьміть трохи більший приціл!',
+                highlightId: 'tab-table'
+            },
+            {
+                title: '3. ВИБІР МІНИ ТА ПОРОХОВИХ КІЛЕЦЬ',
+                desc: 'У вкладці «УПРАВЛІННЯ ВОГНЕМ» оберіть тип міни (ОФ-832ДУ — по машинах, БК-82М — по танках, Д-832ДУ — дим) та виставте потрібну кількість порохових кілець (Заряд 0–4).',
+                highlightId: 'panel-controls'
+            },
+            {
+                title: '4. НАВЕДЕННЯ БУСОЛІ ТА ПРИЦІЛУ',
+                desc: 'Виставте Азимут (у тисячних 60-00) та Приціл повзунками, кнопками точного доведення або введіть цифри напряму в поля.',
+                highlightId: 'az-slider'
+            },
+            {
+                title: '5. ПОПРАВКА НА ВІТЕР',
+                desc: 'Зверніть увагу на стрілку «ВІТЕР» у верхній панелі: вітер зносить міну під час польоту. Змістіть азимут або точку прицілювання проти вітру.',
+                highlightId: 'wind-text'
+            },
+            {
+                title: '6. ЗАРЯДЖАННЯ, ПОСТРІЛ І КОРЕКТУВАННЯ',
+                desc: 'Натисніть «1. ЗАРЯДИТИ МІНУ» [Space], а потім «2. ПОСТРІЛ!» [Enter]. Після розриву затисніть ПКМ від воронки до цілі, щоб виміряти відхилення та скоригувати вогонь!',
+                highlightId: 'btn-load'
+            }
+        ];
+
+        let currentTutStep = 0;
+
+        function clearTutorialHighlights() {
+            document.querySelectorAll('.tut-highlight').forEach(el => {
+                el.classList.remove('tut-highlight', 'ring-2', 'ring-cyan-400', 'ring-offset-2', 'ring-offset-[#0e130f]');
+            });
+        }
+
+        function renderTutorialStep(idx) {
+            currentTutStep = Math.max(0, Math.min(TUTORIAL_STEPS.length - 1, idx));
+            const step = TUTORIAL_STEPS[currentTutStep];
+
+            document.getElementById('tut-step-counter').textContent = `КРОК ${currentTutStep + 1} / ${TUTORIAL_STEPS.length}`;
+            document.getElementById('tut-title').textContent = step.title;
+            document.getElementById('tut-desc').textContent = step.desc;
+
+            const prevBtn = document.getElementById('btn-tut-prev');
+            const nextBtn = document.getElementById('btn-tut-next');
+            prevBtn.disabled = currentTutStep === 0;
+            nextBtn.textContent = currentTutStep === TUTORIAL_STEPS.length - 1 ? 'ЗАВЕРШИТИ ✓' : 'ДАЛІ →';
+
+            const dotsEl = document.getElementById('tut-dots');
+            dotsEl.innerHTML = TUTORIAL_STEPS.map((_, i) =>
+                `<span class="w-2 h-2 rounded-full ${i === currentTutStep ? 'bg-cyan-400 scale-125' : 'bg-[#344937]'}"></span>`
+            ).join('');
+
+            clearTutorialHighlights();
+            if (step.highlightId) {
+                const target = document.getElementById(step.highlightId);
+                if (target) {
+                    target.classList.add('tut-highlight', 'ring-2', 'ring-cyan-400', 'ring-offset-2', 'ring-offset-[#0e130f]');
+                }
+            }
+        }
+
+        function openTutorial() {
+            window.startMortarMission();
+            const overlay = document.getElementById('tutorial-overlay');
+            overlay.classList.remove('hidden');
+            renderTutorialStep(0);
+        }
+
+        function closeTutorial() {
+            const overlay = document.getElementById('tutorial-overlay');
+            overlay.classList.add('hidden');
+            clearTutorialHighlights();
+        }
+
+        function bindAllControls() {
+            // Start button & Briefing modal
+            const btnStart = document.getElementById('btn-start-game');
+            if (btnStart) {
+                btnStart.addEventListener('click', e => {
+                    e.stopPropagation();
+                    window.startMortarMission();
+                });
+            }
+
+            const btnStartTut = document.getElementById('btn-start-tutorial');
+            if (btnStartTut) {
+                btnStartTut.addEventListener('click', e => {
+                    e.stopPropagation();
+                    openTutorial();
+                });
+            }
+
+            const btnTutorial = document.getElementById('btn-tutorial');
+            if (btnTutorial) {
+                btnTutorial.addEventListener('click', openTutorial);
+            }
+
+            document.getElementById('btn-tut-close').addEventListener('click', closeTutorial);
+            document.getElementById('btn-tut-prev').addEventListener('click', () => renderTutorialStep(currentTutStep - 1));
+            document.getElementById('btn-tut-next').addEventListener('click', () => {
+                if (currentTutStep >= TUTORIAL_STEPS.length - 1) {
+                    closeTutorial();
+                } else {
+                    renderTutorialStep(currentTutStep + 1);
+                }
+            });
+
+            const btnHelp = document.getElementById('btn-help');
+            if (btnHelp) {
+                btnHelp.addEventListener('click', () => {
+                    const modal = document.getElementById('modal-briefing');
+                    modal.style.display = 'flex';
+                    modal.classList.remove('hidden');
+                });
+            }
+
+            // Ammo selection
+            document.querySelectorAll('.ammo-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.selectedAmmo = btn.dataset.ammo;
+                    updateAmmoUI();
+                });
+            });
+
+            // Charge selection
+            document.querySelectorAll('.charge-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setCharge(parseInt(btn.dataset.charge, 10));
+                });
+            });
+
+            // Interactive SVG shell tail rings click
+            const shellBox = document.getElementById('svg-shell-box');
+            if (shellBox) {
+                shellBox.addEventListener('click', () => {
+                    setCharge((state.selectedCharge + 1) % 5);
+                });
+            }
+
+            // Firing table charge tabs
+            document.querySelectorAll('.tbl-chg-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    renderFiringTable(parseInt(btn.dataset.tblChg, 10));
+                });
+            });
+
+            // Azimuth controls
+            document.getElementById('az-slider').addEventListener('input', e => setAzimuth(parseInt(e.target.value, 10)));
+            document.getElementById('az-input').addEventListener('change', e => setAzimuth(parseInt(e.target.value, 10)));
+            document.querySelectorAll('.az-step-btn').forEach(btn => {
+                btn.addEventListener('click', () => setAzimuth(state.azimuthMils + parseInt(btn.dataset.azDelta, 10)));
+            });
+
+            // Elevation controls
+            document.getElementById('elev-slider').addEventListener('input', e => setElevation(parseInt(e.target.value, 10)));
+            document.getElementById('elev-input').addEventListener('change', e => setElevation(parseInt(e.target.value, 10)));
+            document.querySelectorAll('.elev-step-btn').forEach(btn => {
+                btn.addEventListener('click', () => setElevation(state.elevationMils + parseInt(btn.dataset.elevDelta, 10)));
+            });
+
+            // Load & Fire
+            document.getElementById('btn-load').addEventListener('click', loadMortar);
+            document.getElementById('btn-fire').addEventListener('click', fireMortar);
+
+            // Map Reset & Center
+            document.getElementById('btn-reset-ruler').addEventListener('click', () => {
+                state.ruler.startX = MORTAR_POS.x;
+                state.ruler.startY = MORTAR_POS.y;
+                updateRulerUI();
+            });
+            document.getElementById('btn-center-map').addEventListener('click', () => {
+                state.cam.zoom = 1.0;
+                state.cam.panX = 0;
+                state.cam.panY = 0;
+            });
+
+            // 4-Tab switching
+            const tabs = [
+                { btn: document.getElementById('tab-controls'), panel: document.getElementById('panel-controls') },
+                { btn: document.getElementById('tab-shop'),     panel: document.getElementById('panel-shop') },
+                { btn: document.getElementById('tab-table'),    panel: document.getElementById('panel-table') },
+                { btn: document.getElementById('tab-intel'),    panel: document.getElementById('panel-intel') }
+            ];
+
+            tabs.forEach((t, idx) => {
+                t.btn.addEventListener('click', () => {
+                    tabs.forEach((other, oIdx) => {
+                        if (idx === oIdx) {
+                            other.btn.className = 'py-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-[#1d281f] text-amber-400 border-b-2 border-amber-400';
+                            other.panel.classList.remove('hidden');
+                            other.panel.classList.add('flex');
+                        } else {
+                            other.btn.className = 'py-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-[#121813] text-[#7e9181] hover:text-white';
+                            other.panel.classList.add('hidden');
+                            other.panel.classList.remove('flex');
+                        }
+                    });
+                    if (idx === 1) renderShopUI();
+                    if (idx === 2) renderFiringTable(state.selectedCharge);
+                    if (idx === 3) updateIntelTargetsUI();
+                });
+            });
+
+            // Keyboard shortcuts
+            window.addEventListener('keydown', e => {
+                if (state.gameState === 'BRIEFING') {
+                    if (e.code === 'Enter' || e.code === 'Space') {
+                        e.preventDefault();
+                        window.startMortarMission();
+                    }
+                    return;
+                }
+                if (state.gameState !== 'PLAYING') return;
+                if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    state.spaceDown = true;
+                    loadMortar();
+                } else if (e.code === 'Enter') {
+                    e.preventDefault();
+                    fireMortar();
+                } else if (e.code === 'KeyR') {
+                    state.ruler.startX = MORTAR_POS.x;
+                    state.ruler.startY = MORTAR_POS.y;
+                    updateRulerUI();
+                } else if (e.code === 'KeyC') {
+                    state.cam.zoom = 1.0;
+                    state.cam.panX = 0;
+                    state.cam.panY = 0;
+                }
+            });
+
+            window.addEventListener('keyup', e => {
+                if (e.code === 'Space') state.spaceDown = false;
+            });
+        }
+
+        // --- BOOTSTRAP ---
+        function initApp() {
+            resizeCanvas();
+            bindAllControls();
+            setCharge(2);
+            setAzimuth(750);
+            setElevation(1050);
+            updateAmmoUI();
+            renderShopUI();
+            updateRulerUI();
+            renderFiringTable(2);
+            requestAnimationFrame(gameLoop);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
